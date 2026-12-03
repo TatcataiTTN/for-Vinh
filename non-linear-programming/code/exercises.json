@@ -3436,5 +3436,618 @@
   "packages": [
    "numpy"
   ]
+ },
+ {
+  "id": "subdiff_abs",
+  "fn": "subdiff_abs_sum",
+  "module": "Module 10",
+  "level": "Dễ",
+  "title": "Dưới vi phân của tổng trị tuyệt đối có trọng số",
+  "statement": "Cho \\(f(x)=\\sum_iw_i|x-c_i|\\) với \\(w_i>0\\). Tính \\(\\partial f(x_0)=[lo,hi]\\) bằng quy tắc tổng: số hạng có \\(x_0>c_i\\) góp \\(+w_i\\), có \\(x_0<c_i\\) góp \\(-w_i\\), có \\(x_0=c_i\\) góp đoạn \\([-w_i,w_i]\\).",
+  "inp": "<code>weights</code> (list[float] > 0), <code>knots</code> (list[float]), <code>x0</code> (float).",
+  "out": "List <code>[lo, hi]</code> (float), \\(lo\\le hi\\). Dung sai 1e-9.",
+  "hint": "Ví dụ \\(|x|+|x-1|\\) tại 0: \\(-1\\) (từ \\(|x-1|\\)) cộng \\([-1,1]\\) (từ \\(|x|\\)) = \\([-2,0]\\). Nghiệm cực tiểu khi \\(lo\\le0\\le hi\\).",
+  "starter": "def subdiff_abs_sum(weights, knots, x0):\n    \"\"\"Trả về [lo, hi].\"\"\"\n    # TODO\n    pass\n",
+  "tests": [
+   {
+    "args": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     0
+    ],
+    "expected": [
+     -2.0,
+     0.0
+    ],
+    "visible": true,
+    "note": "slide 10, bài 1: [-2, 0]"
+   },
+   {
+    "args": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     0.5
+    ],
+    "expected": [
+     0.0,
+     0.0
+    ],
+    "visible": true,
+    "note": "{0}: [0, 0]"
+   },
+   {
+    "args": [
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      -2
+     ],
+     1
+    ],
+    "expected": [
+     -1.0,
+     3.0
+    ],
+    "visible": true,
+    "note": "[-1, 3]"
+   },
+   {
+    "args": [
+     [
+      1,
+      2,
+      1
+     ],
+     [
+      1,
+      3,
+      6
+     ],
+     3
+    ],
+    "expected": [
+     -2.0,
+     2.0
+    ],
+    "visible": false,
+    "note": "[-2, 2]"
+   },
+   {
+    "args": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     2
+    ],
+    "expected": [
+     4.0,
+     4.0
+    ],
+    "visible": false,
+    "note": "[4, 4]"
+   },
+   {
+    "args": [
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     1
+    ],
+    "expected": [
+     0.0,
+     2.0
+    ],
+    "visible": false,
+    "note": ""
+   }
+  ],
+  "reference": "import numpy as np\n\n\ndef subdiff_abs_sum(weights, knots, x0):\n    \"\"\"Dưới vi phân của f(x) = sum w_i |x - c_i| (w_i > 0) tại x0.\n\n    Đầu vào : weights (list[float] > 0), knots (list[float]), x0 (float)\n    Đầu ra  : [lo, hi] (list[float]) với df(x0) = [lo, hi]\n    \"\"\"\n    lo = hi = 0.0\n    for w, c in zip(weights, knots):\n        if x0 > c: lo += w; hi += w\n        elif x0 < c: lo -= w; hi -= w\n        else: lo -= w; hi += w\n    return [lo, hi]\n",
+  "packages": [
+   "numpy"
+  ]
+ },
+ {
+  "id": "soft_thr",
+  "fn": "soft_threshold",
+  "module": "Module 10",
+  "level": "Dễ",
+  "title": "Ngưỡng mềm từ quy tắc Fermat",
+  "statement": "Nghiệm của \\(\\min_x\\tfrac12(x-b)^2+\\lambda|x|\\) với \\(\\lambda\\ge0\\): từ \\(0\\in x-b+\\lambda\\partial|x|\\) suy ra \\(x=b-\\lambda\\) nếu \\(b>\\lambda\\), \\(x=b+\\lambda\\) nếu \\(b<-\\lambda\\), còn lại \\(x=0\\). Áp dụng cho từng phần tử của danh sách.",
+  "inp": "<code>b</code> (list[float]), <code>lam</code> (float).",
+  "out": "List[float] cùng độ dài với <code>b</code>. Dung sai 1e-9.",
+  "hint": "Không cần vòng lặp phức tạp: ba trường hợp theo \\(b\\) so với \\(\\pm\\lambda\\).",
+  "starter": "def soft_threshold(b, lam):\n    \"\"\"Trả về list nghiệm.\"\"\"\n    # TODO\n    pass\n",
+  "tests": [
+   {
+    "args": [
+     [
+      3,
+      0.5,
+      -2.5,
+      1.2
+     ],
+     1.0
+    ],
+    "expected": [
+     2.0,
+     0.0,
+     -1.5,
+     0.19999999999999996
+    ],
+    "visible": true,
+    "note": "[2, 0, -1.5, 0.2]"
+   },
+   {
+    "args": [
+     [
+      1.5,
+      -0.2,
+      0.8
+     ],
+     0.5
+    ],
+    "expected": [
+     1.0,
+     0.0,
+     0.30000000000000004
+    ],
+    "visible": true,
+    "note": "Bài lớn 10.3"
+   },
+   {
+    "args": [
+     [
+      0.3,
+      -1
+     ],
+     0.5
+    ],
+    "expected": [
+     0.0,
+     -0.5
+    ],
+    "visible": true,
+    "note": ""
+   },
+   {
+    "args": [
+     [
+      5,
+      -5,
+      0
+     ],
+     0
+    ],
+    "expected": [
+     5,
+     -5,
+     0.0
+    ],
+    "visible": false,
+    "note": "lam = 0"
+   },
+   {
+    "args": [
+     [
+      0.9,
+      -0.9
+     ],
+     0.9
+    ],
+    "expected": [
+     0.0,
+     0.0
+    ],
+    "visible": false,
+    "note": "|b| = lam"
+   }
+  ],
+  "reference": "import numpy as np\n\n\ndef soft_threshold(b, lam):\n    \"\"\"Nghiệm của min_x 0.5 (x - b)^2 + lam |x| theo từng phần tử (quy tắc Fermat: 0 thuộc x - b + lam df(|x|)).\n\n    Đầu vào : b (list[float]), lam (float >= 0)\n    Đầu ra  : list[float] cùng độ dài\n    \"\"\"\n    out = []\n    for v in b:\n        if v > lam: out.append(v - lam)\n        elif v < -lam: out.append(v + lam)\n        else: out.append(0.0)\n    return out\n",
+  "packages": [
+   "numpy"
+  ]
+ },
+ {
+  "id": "normal_cone",
+  "fn": "in_normal_cone",
+  "module": "Module 10",
+  "level": "Vừa",
+  "title": "Vectơ có thuộc nón pháp tuyến của đa diện?",
+  "statement": "Cho đa diện \\(C=\\{u:Au\\le b\\}\\), điểm \\(x\\in C\\) và vectơ \\(v\\). Quyết định \\(v\\in N_C(x)\\) hay không. Cách làm: tìm tập ràng buộc hoạt \\(a_i^\\top x=b_i\\); \\(v\\in N_C(x)\\) khi và chỉ khi \\(v=\\sum_{i\\ \\text{hoạt}}\\lambda_ia_i\\) với mọi \\(\\lambda_i\\ge0\\). Nếu không có ràng buộc hoạt thì chỉ \\(v=0\\) thuộc nón.",
+  "inp": "<code>A</code> (list[list[float]]), <code>b</code> (list[float]), <code>x</code> (list[float], thuộc C), <code>v</code> (list[float]).",
+  "out": "<code>True</code> hoặc <code>False</code> (bool). Dung sai 1e-8 cho phần dư.",
+  "hint": "Dùng <code>scipy.optimize.nnls</code> (bình phương tối thiểu không âm) trên các cột \\(a_i\\) hoạt; hệ số âm xuất hiện thì phần dư khác 0. Ví dụ tam giác \\(-x\\le0,-y\\le0,x+y\\le2\\) tại (2,0): \\((1,1)\\) và \\((2,1)\\) thuộc nón, \\((-1,0)\\) thì không.",
+  "starter": "import numpy as np\nfrom scipy.optimize import nnls\n\ndef in_normal_cone(A, b, x, v, tol=1e-8):\n    \"\"\"Trả về True/False.\"\"\"\n    # TODO\n    pass\n",
+  "tests": [
+   {
+    "args": [
+     [
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "expected": true,
+    "visible": true,
+    "note": "tam giác, đỉnh (2,0): (1,1) ∈ N"
+   },
+   {
+    "args": [
+     [
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "expected": true,
+    "visible": true,
+    "note": "= 1·(0,-1) + 2·(1,1)"
+   },
+   {
+    "args": [
+     [
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      -1,
+      0
+     ]
+    ],
+    "expected": false,
+    "visible": true,
+    "note": "không thuộc"
+   },
+   {
+    "args": [
+     [
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "expected": true,
+    "visible": false,
+    "note": "điểm trong: chỉ 0"
+   },
+   {
+    "args": [
+     [
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      0.5,
+      0.5
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "expected": false,
+    "visible": false,
+    "note": "điểm trong: v ≠ 0"
+   },
+   {
+    "args": [
+     [
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     [
+      0,
+      0,
+      3,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "expected": true,
+    "visible": false,
+    "note": "ngũ giác: x ≤ 2 và x+y ≤ 3 cùng hoạt"
+   },
+   {
+    "args": [
+     [
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      0,
+      0,
+      2
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      -2,
+      -1
+     ]
+    ],
+    "expected": true,
+    "visible": false,
+    "note": ""
+   }
+  ],
+  "reference": "import numpy as np\n\n\ndef in_normal_cone(A, b, x, v, tol=1e-8):\n    \"\"\"Kiểm v có thuộc nón pháp tuyến N_C(x) của đa diện C = {u : A u <= b} hay không (x thuộc C).\n\n    Đầu vào : A (list[list[float]]), b (list[float]), x, v (list[float])\n    Đầu ra  : True/False. v thuộc nón khi v = sum_{i hoạt} lam_i a_i với lam_i >= 0 (ràng buộc hoạt: a_i x = b_i)\n    \"\"\"\n    from scipy.optimize import nnls\n    A = np.array(A, float); bb = np.array(b, float); x = np.array(x, float); v = np.array(v, float)\n    act = [i for i in range(len(bb)) if abs(A[i] @ x - bb[i]) <= 1e-9]\n    if not act: return bool(np.linalg.norm(v) <= tol)\n    lam, res = nnls(A[act].T, v)\n    return bool(res <= tol)\n",
+  "packages": [
+   "numpy",
+   "scipy"
+  ]
+ },
+ {
+  "id": "tv2",
+  "fn": "tv_two_pixel",
+  "module": "Module 10",
+  "level": "Vừa",
+  "title": "Bài hai pixel của khử nhiễu TV",
+  "statement": "Giải \\(\\min\\tfrac12[(u_1-b_1)^2+(u_2-b_2)^2]+\\lambda|u_2-u_1|\\) với \\(b_1\\le b_2\\). Điều kiện tối ưu: \\(u_1=b_1+\\lambda s\\), \\(u_2=b_2-\\lambda s\\), \\(s\\in\\partial|\\cdot|(u_2-u_1)\\). Nhánh tách rời (\\(s=1\\)) hợp lệ khi \\(\\lambda<(b_2-b_1)/2\\); ngược lại hai pixel nhập tại trung bình và \\(s=(b_2-b_1)/(2\\lambda)\\).",
+  "inp": "<code>b1</code>, <code>b2</code> (float, \\(b_1\\le b_2\\)), <code>lam</code> (float > 0).",
+  "out": "List <code>[u1, u2, s]</code> (float). Dung sai 1e-9.",
+  "hint": "Ví dụ \\(b=(0,4)\\): \\(\\lambda=1\\) cho \\((1,3)\\), \\(s=1\\); \\(\\lambda=3\\) cho \\((2,2)\\), \\(s=2/3\\). Kiểm lại \\(u_1-b_1-\\lambda s=0\\).",
+  "starter": "def tv_two_pixel(b1, b2, lam):\n    \"\"\"Trả về [u1, u2, s].\"\"\"\n    # TODO\n    pass\n",
+  "tests": [
+   {
+    "args": [
+     0,
+     4,
+     1
+    ],
+    "expected": [
+     1,
+     3,
+     1.0
+    ],
+    "visible": true,
+    "note": "tách: (1, 3), s = 1"
+   },
+   {
+    "args": [
+     0,
+     4,
+     3
+    ],
+    "expected": [
+     2.0,
+     2.0,
+     0.6666666666666666
+    ],
+    "visible": true,
+    "note": "nhập: (2, 2), s = 2/3"
+   },
+   {
+    "args": [
+     1,
+     5,
+     0.8
+    ],
+    "expected": [
+     1.8,
+     4.2,
+     1.0
+    ],
+    "visible": true,
+    "note": "slide 10, bài 2: (1.8, 4.2)"
+   },
+   {
+    "args": [
+     1,
+     5,
+     2.5
+    ],
+    "expected": [
+     3.0,
+     3.0,
+     0.8
+    ],
+    "visible": true,
+    "note": "(3, 3), s = 0.8"
+   },
+   {
+    "args": [
+     0,
+     4,
+     2
+    ],
+    "expected": [
+     2.0,
+     2.0,
+     1.0
+    ],
+    "visible": false,
+    "note": "đúng ngưỡng λ = 2"
+   },
+   {
+    "args": [
+     0.2,
+     0.9,
+     0.4
+    ],
+    "expected": [
+     0.55,
+     0.55,
+     0.8749999999999999
+    ],
+    "visible": false,
+    "note": ""
+   },
+   {
+    "args": [
+     2,
+     3,
+     0.2
+    ],
+    "expected": [
+     2.2,
+     2.8,
+     1.0
+    ],
+    "visible": false,
+    "note": ""
+   }
+  ],
+  "reference": "import numpy as np\n\n\ndef tv_two_pixel(b1, b2, lam):\n    \"\"\"Nghiệm hai pixel min 0.5[(u1-b1)^2 + (u2-b2)^2] + lam |u2 - u1| (b1 <= b2) và s trong s thuoc d|.|(u2 - u1).\n\n    Đầu vào : b1 <= b2, lam > 0 (float)\n    Đầu ra  : [u1, u2, s]. Tách rời khi lam < (b2-b1)/2 (s = 1); nhập tại trung bình khi lam >= (b2-b1)/2 (s = (b2-b1)/(2 lam))\n    \"\"\"\n    if lam < (b2 - b1) / 2: return [b1 + lam, b2 - lam, 1.0]\n    m = (b1 + b2) / 2.0\n    return [m, m, (b2 - b1) / (2.0 * lam)]\n",
+  "packages": [
+   "numpy"
+  ]
  }
 ]
