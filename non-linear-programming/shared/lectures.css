@@ -82,3 +82,20 @@ section.mock{border:1px solid var(--border);border-radius:12px;padding:6px 14px 
 .lbx-nav:disabled{opacity:.25;cursor:default}
 @media (max-width:640px){.lbx-stage{padding:0 4px 8px}.lbx-nav{width:40px;height:56px;font-size:2rem;background:rgba(0,0,0,.45)}.lbx-prev{left:4px}.lbx-next{right:4px}}
 @media print{.lbx{display:none!important}.lpic img{max-height:150mm;width:auto;max-width:100%;display:block;margin:0 auto}}
+/* bản tiếng Việt giảng kỹ (từ dễ đến khó) */
+html[data-detail="off"] .sc.long{display:none}
+.sc.long{border-left-color:var(--lv3);line-height:1.7}
+.sc.long .lay{margin:12px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--border)}
+.sc.long h4{margin:.2em 0;font-size:1rem}
+.sc.long ol{margin:.3em 0 .3em 1.3em;padding:0}
+.sc.long .tw{overflow-x:auto;margin:6px 0}
+.sc.long table{border-collapse:collapse;width:100%;margin:0;font-size:.93rem}
+.sc.long th,.sc.long td{border:1px solid var(--border);padding:4px 8px;text-align:left;vertical-align:top}
+.sc.long th{background:var(--code)}
+.sc.long .tag.okt{font-size:.68rem;font-weight:600;vertical-align:middle}
+.sc.long .lay.k-easy{border-left-color:#16a34a}.sc.long .lay.k-pre,.sc.long .lay.k-sym{border-left-color:#0891b2}.sc.long .lay.k-step{border-left-color:var(--lv2)}
+.sc.long .lay.k-num{border-left-color:#7c3aed}.sc.long .lay.k-trap{border-left-color:var(--lv3);background:var(--warn-bg);border-radius:0 8px 8px 0;padding-right:8px}
+.sc.long .lay.k-deep{border-left-color:#64748b}.sc.long .lay.k-quiz{border-left-color:#d97706}.sc.long .lay.k-sum{border-left-color:#16a34a;font-weight:500}
+/* ảnh slide bám theo khi đọc phần dài: chừa đúng chiều cao thanh menu (lectures.js đặt --tb) */
+@media (min-width:861px){.lpic{top:calc(var(--tb,76px) + 8px)}.lslide{scroll-margin-top:calc(var(--tb,76px) + 8px)}}
+@media print{.lgrid.haslong{display:block;break-inside:auto}.sc.long .lay{break-inside:avoid}}

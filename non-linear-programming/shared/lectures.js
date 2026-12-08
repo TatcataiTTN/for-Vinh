@@ -14,6 +14,23 @@ function setLang(lang){
 }
 function sols(){ return [].slice.call(document.querySelectorAll('details.sol')); }
 function openAll(open){ sols().forEach(function(d){ if(open) d.setAttribute('open', ''); else d.removeAttribute('open'); }); }
+/* chiều cao thật của thanh menu (nó xuống nhiều dòng tuỳ bề rộng) để ảnh slide bám đúng bên dưới */
+function topbarHeight(){ var tb = document.querySelector('.topbar'); if(tb) root.style.setProperty('--tb', (getComputedStyle(tb).position === 'static' ? 0 : tb.offsetHeight) + 'px'); }
+window.addEventListener('resize', topbarHeight);
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', topbarHeight); else topbarHeight();
+/* phần tiếng Việt giảng kỹ: bật / tắt, nhớ lựa chọn */
+function initDetail(){
+  var b = document.getElementById('detail'); if(!b) return;
+  function show(){ var on = root.getAttribute('data-detail') !== 'off'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  b.addEventListener('click', function(){
+    var off = root.getAttribute('data-detail') !== 'off';
+    if(off) root.setAttribute('data-detail', 'off'); else root.removeAttribute('data-detail');
+    try{ localStorage.setItem('nlp:detail', off ? 'off' : 'on'); }catch(e){}
+    show();
+  });
+  show();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDetail); else initDetail();
 
 
 /* ---- slide viewer ---- */
