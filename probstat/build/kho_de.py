@@ -15,6 +15,8 @@ def build():
         ['<b>1. Đề giữa kỳ thật HK2.2 2025–2026</b> (10 mã đề) + 30 mã mới cùng mẫu', 'M1–M8', '8 câu điền đáp số (0,5đ) + 1 tự luận (6đ), 60 phút', '40 mã đề', 'Chấm tự động, lời giải câu 9 · ' + L('../de-thi-that-hk22/index.html', 'Làm đề')],
         ['2. Đề giữa kỳ mẫu + đáp án giữa kỳ HK2 2022–2023', 'M1–M8', 'Đề mẫu 9 câu; đáp án 4 câu tham số hóa', '1 đề mẫu + 1 bộ đáp án', L('../cau-truc-de/index.html', 'Đối chiếu đáp án chính thức') + ' · ' + L('../m09-on-tap-giua-ky/index.html', 'Module 9')],
         ['3. Đề cuối kỳ gốc (2021–22 HK1 3TC; 2022–23 HK1 2TC và HK2 3TC; đề mẫu 03/2024)', 'M5–M13', '4–5 câu tự luận', '4 bộ đề', L('../cau-truc-de/index.html', 'Cấu trúc đề') + ' (đáp án chính thức đã tính lại)'],
+        ['<b>1b. Đề cuối kỳ thật HK1.2 2026–2027</b> (4 mã) + đề mẫu cuối kỳ V2 (4 mã) + 24 mã mới', 'M1–M13', 'Câu 1 trắc nghiệm 4đ (8 ý) + Câu 2–4 tự luận (2đ/câu), 90 phút', '32 mã đề', 'Chấm tự động, lời giải từng bước · ' + L('../de-cuoi-ky-that/index.html', 'Làm đề')],
+        ['<b>1c. Walkthrough đề cuối kỳ</b>: khoảng tin cậy, kiểm định, tương quan và hồi quy', 'M8, M10, M13', 'Deck 29 slide: chép đề, từ khóa, từng bước, bẫy, tập chữa', '3 bài + 3 bài tương tự', L('../bai-mau-cuoi-ky/index.html', 'Mở deck')],
         ['4. Đề giữa kỳ tự soạn lần 1', 'M1–M3 (mục 1.1–1.5)', '8 câu ngắn + 1 tự luận', '3 đề', L('../de-giua-ky/index.html', 'Mở đề') + ' · đáp án khóa mật khẩu'],
         ['5. Đề giữa kỳ tự soạn lần 2 (trọng tâm Bayes và biến ngẫu nhiên)', 'M1–M5 (mục 1.1–1.9)', '8 câu ngắn + 2 bài tự luận', '3 đề', L('../de-giua-ky-2/index.html', 'Mở đề') + ' · đáp án khóa mật khẩu'],
         ['6. Bài mẫu tự luận có lời giải từng bước', 'M1, M4, M5', 'Deck 24 slide: chép đề, tự làm, tập chữa', '3 bài + 3 bài tương tự', L('../bai-mau-tu-luan/index.html', 'Mở deck')],
@@ -24,7 +26,7 @@ def build():
     plan = ul([
         '<b>Bước 1 · Học kiến thức:</b> slide và quiz của <a href="../index.html#lo-trinh">Module 1–8</a>, xem <a href="../bang-tra/index.html">bảng tra</a> cho Φ, U_α, t_α.',
         '<b>Bước 2 · Học cách làm tự luận:</b> <a href="../bai-mau-tu-luan/index.html">3 bài mẫu</a> (chép đề, tự làm, đối chiếu từng bước, làm bài tương tự).',
-        '<b>Bước 3 · Làm đề thật:</b> 10 mã đề HK2.2 <a href="../de-thi-that-hk22/index.html">bấm giờ 60 phút</a>; sai dạng nào thì quay về bảng “chín dạng câu” trên trang đó.',
+        '<b>Bước 3 · Làm đề thật:</b> 10 mã đề giữa kỳ HK2.2 <a href="../de-thi-that-hk22/index.html">bấm giờ 60 phút</a>; trước kỳ thi cuối kỳ làm 8 mã <a href="../de-cuoi-ky-that/index.html">đề cuối kỳ thật</a> (90 phút) và xem <a href="../bai-mau-cuoi-ky/index.html">walkthrough cuối kỳ</a>.',
         '<b>Bước 4 · Mở rộng:</b> 30 mã đề mới cùng mẫu, đề tự soạn <a href="../de-giua-ky-2/index.html">lần 2</a>, và <a href="../luyen-de/index.html">luyện đề trắc nghiệm</a> 9–12.',
         '<b>Bước 5 · Sửa lỗi:</b> ghi lại lỗi mỗi lần làm (số học, quên n − 1, đọc nhầm U<sub>α</sub> và U<sub>α/2</sub>); làm lại các câu sai sau 1 ngày.'], True)
     body = f'''<div class="crumbs"><a href="../index.html">Trang chủ</a> › Kho đề</div>

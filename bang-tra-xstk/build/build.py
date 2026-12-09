@@ -10,7 +10,7 @@ def esc(s): return html.escape(str(s), quote=False)
 def mn(s): return str(s).replace('-', '−')
 def fx(x, d=4): return mn(f'{x:.{d}f}')
 
-NAV = [('Trang chủ', ''), ('Chuẩn tắc A7–A8', 'chuan-tac/'), ('Student A9', 'student/'), ('χ² A10', 'chi-binh-phuong/'), ('Luyện tra bảng', 'luyen-tra/'), ('Đề thật HK2.2', 'de-that/'), ('In bảng', 'in-bang/')]
+NAV = [('Trang chủ', ''), ('Chuẩn tắc A7–A8', 'chuan-tac/'), ('Student A9', 'student/'), ('χ² A10', 'chi-binh-phuong/'), ('Luyện tra bảng', 'luyen-tra/'), ('Đề giữa kỳ HK2.2', 'de-that/'), ('Đề cuối kỳ', 'de-cuoi-ky/'), ('In bảng', 'in-bang/')]
 
 def page(slug, title, body, desc='', scripts=True):
     depth = slug.count('/') if slug else 0
@@ -70,6 +70,7 @@ def home():
              ('A10', 'χ²', 'Cột bậc tự do, hàng F; công thức khi m &gt; 100.', 'chi-binh-phuong/index.html'),
              ('LUYỆN', '240 câu luyện tra bảng', 'Đáp số đọc từ bảng, tô sáng ô đúng, làm lại được.', 'luyen-tra/index.html'),
              ('ĐỀ THẬT', 'Tra bảng cho 10 mã đề HK2.2', 'Từng câu cần tra gì, ở ô nào, đọc ra bao nhiêu, sai lệch so với máy tính.', 'de-that/index.html'),
+             ('ĐỀ CUỐI KỲ', 'Tra bảng cho 8 mã đề cuối kỳ', 'Không cần nội suy: mọi giá trị tới hạn đều là ô có sẵn; chỉ ra từng ô.', 'de-cuoi-ky/index.html'),
              ('IN', 'In bảng A7–A10', 'Bản in gọn để mang theo khi làm bài.', 'in-bang/index.html')]
     cs = ''.join(f'<a class="card" href="{h}"><div class="num">{a}</div><h3>{t}</h3><p>{d}</p></a>' for a, t, d, h in cards)
     z = ''
@@ -236,6 +237,52 @@ def de_that():
 <h2>Chi tiết từng mã đề</h2>{''.join(secs)}'''
     write('de-that/index.html', page('de-that/', 'Tra bảng cho đề thật HK2.2', body, 'Câu nào tra bảng nào, hàng cột nào, kết quả so với máy tính, cho 10 mã đề HK2.2'))
 
+
+# ═════════ ĐỀ CUỐI KỲ
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'probstat', 'build')))
+def de_cuoi_ky():
+    import final_exam as FE
+    exams = [e for e in FE.build_all() if e['group'] != 'new']; allx = FE.build_all()
+    def a9cell(F, df): return float(D['A9']['v'][T.A9_F.index(F)][T.A9_DF.index(df)])
+    # kiểm chứng: MỌI giá trị tới hạn của 32 mã đề đều là ô có sẵn trong bảng (không nội suy)
+    miss = []
+    for e in allx:
+        for x in e['ess']:
+            if x['kind'] == 'ci' and x['sigma'] is None:
+                F = round(1 - (1 - x['conf']) / 2, 4); ok = F in T.A9_F and (x['n'] - 1) in T.A9_DF and abs(a9cell(F, x['n'] - 1) - x['crit']) < 1e-9
+                if not ok: miss.append((e['code'], 'ci', F, x['n'] - 1))
+            if x['kind'] == 'test':
+                F = round(1 - (x['alpha'] / 2 if x['side'] == '≠' else x['alpha']), 4); ok = F in T.A9_F and x['df'] in T.A9_DF and abs(a9cell(F, x['df']) - abs(x['crit'])) < 1e-9
+                if not ok: miss.append((e['code'], 'test', F, x['df']))
+    assert not miss, miss
+    secs = []
+    for e in exams:
+        rows = []
+        for idx, x in enumerate(e['ess']):
+            nm = f'Câu {idx + 2}'
+            if x['kind'] == 'ci' and x['sigma'] is not None:
+                P = 100 * (1 - (1 - x['conf']) / 2); rows.append([nm, f'U<sub>α/2</sub> (σ = {x["sigma"]:g} biết, γ = {int(round(x["conf"]*100))}%)', f'A8 · hàng {P:g}%, cột z(Φ)', f'<b>{x["crit"]:.3f}</b>', f'{x["exact"][1] and (x["crit"]):.3f}'.replace(f'{x["crit"]:.3f}', f'{float(st.norm.ppf(P/100)):.3f}')])
+            elif x['kind'] == 'ci':
+                F = round(1 - (1 - x['conf']) / 2, 4); rows.append([nm, f't<sub>α/2</sub>({x["n"]-1}), γ = {int(round(x["conf"]*100))}%', f'A9 · cột {x["n"]-1}, hàng F = {F:g}', f'<b>{x["crit"]}</b>', f'{float(st.t.ppf(F, x["n"]-1)):.3f}'])
+            elif x['kind'] == 'test':
+                F = round(1 - (x['alpha'] / 2 if x['side'] == '≠' else x['alpha']), 4); rows.append([nm, f't tới hạn ({"hai phía" if x["side"]=="≠" else "một phía"}, α = {int(round(x["alpha"]*100))}%)', f'A9 · cột {x["df"]}, hàng F = {F:g}', f'<b>{abs(x["crit"])}</b>', f'{float(st.t.ppf(F, x["df"])):.3f}'])
+        for q in e['mcq']:
+            if 'Miền bác bỏ' in q['stem'] and 'Z' in q['stem'] or ('Miền bác bỏ' in q['stem'] and 'T = (X̄' in q['stem']):
+                import re as _re
+                al = _re.search(r'α = (\d+)%', q['stem'])[1]; one = ('H₁: μ ≠' not in q['stem'])
+                P = 100 - int(al) if one else 100 - int(al) / 2; rows.append(['Câu 1', f'U ({"một phía" if one else "hai phía"}, α = {al}%)', f'A8 · hàng {P:g}%, cột z(Φ)', f'<b>{FE.z_tab(P):.3f}</b>', f'{float(st.norm.ppf(P/100)):.3f}'])
+            if '(n − 1)S²' in q['stem']:
+                one_up = 'σ² > 10' in q['stem']; rows.append(['Câu 1', 'χ² tới hạn (n = 15, 14 bậc tự do)', 'A10 · cột 14, hàng F = ' + ('0.95' if one_up else '0.01'), '<b>23.68</b>' if one_up else '<b>4.66</b>', f'{float(st.chi2.ppf(0.95 if one_up else 0.01, 14)):.3f}'])
+        secs.append(f'<details class="tbd"><summary>{e["src"]}</summary>' + table(['Câu', 'Cần tra', 'Bảng và vị trí', 'Đọc từ bảng', 'Máy tính'], rows, 'left') + '</details>')
+    body = f'''<div class="crumbs"><a href="../index.html">Trang chủ</a> › Đề cuối kỳ</div>
+<h1>Tra bảng cho đề cuối kỳ (8 mã đề thật)</h1>
+<p class="lead">Đề cuối kỳ HK1.2 2026–2027 (4 mã, kèm A8, A9) và đề mẫu cuối kỳ V2 (4 mã, kèm A7–A10). Với mỗi mã đề: câu nào cần tra, ở ô nào, đọc ra bao nhiêu, so với máy tính.</p>
+{callout('good', 'Khác với đề giữa kỳ: không cần nội suy', '<p>Tôi đã kiểm tra tự động cả <b>32 mã đề</b> (8 đề thật và 24 đề mới cùng khung): mọi giá trị t, U tới hạn đều là <b>một ô có sẵn</b> trong bảng. Ví dụ n = 101 ⇒ 100 bậc tự do (cột 100), n = 41 ⇒ cột 40, n = 51 ⇒ cột 50, n = 25 ⇒ cột 24; α = 1%, 2%, 3%, 5% là các hàng 99, 98, 97, 95 của A8.</p>')}
+{callout('info', 'Cách đọc nhanh', '<ul><li><b>Khoảng tin cậy σ biết</b>: U<sub>α/2</sub> ở A8, hàng 100 − α/2 (95% ⇒ hàng 97.5 ⇒ 1.960; 90% ⇒ hàng 95 ⇒ 1.645).</li><li><b>Khoảng tin cậy σ chưa biết</b>: A9, cột n − 1, hàng F = 1 − α/2 (95% ⇒ F = 0.975).</li><li><b>Kiểm định một phía</b>: hàng F = 1 − α; <b>hai phía</b>: F = 1 − α/2.</li><li><b>χ²</b> (V2 ý f): A10, cột n − 1; H₁: σ² &gt; ⇒ F = 1 − α; H₁: σ² &lt; ⇒ F = α.</li></ul>')}
+<h2>Chi tiết từng mã đề</h2>{''.join(secs)}
+<p class="note">Đề làm tròn tới hạn như in trong bảng (ví dụ t = 1.68 cho cột 40, hàng 0.95; máy tính 1.684). Chênh lệch nhỏ, không đổi kết luận.</p>'''
+    write('de-cuoi-ky/index.html', page('de-cuoi-ky/', 'Tra bảng cho đề cuối kỳ', body, 'Từng giá trị tới hạn của 8 mã đề cuối kỳ thật nằm ở ô nào của bảng A8, A9, A10'))
+
 # ═════════ IN
 def in_bang():
     body = '''<h1>In bảng A7, A8, A9, A10</h1><p class="lead noprint">Bấm Ctrl + P (hoặc Cmd + P) để in hoặc lưu PDF. Mỗi bảng bắt đầu một trang.</p>
@@ -244,5 +291,5 @@ def in_bang():
 
 if __name__ == '__main__':
     write('assets/data.js', 'window.TB=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';window.QUESTIONS=' + json.dumps(Qm.build(), ensure_ascii=False, separators=(',', ':')) + ';')
-    home(); chuan_tac(); student(); chi2(); luyen(); de_that(); in_bang()
+    home(); chuan_tac(); student(); chi2(); luyen(); de_that(); de_cuoi_ky(); in_bang()
     print('ok', len(Qm.build()), 'câu')

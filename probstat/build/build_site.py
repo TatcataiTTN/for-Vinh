@@ -84,6 +84,7 @@ def build_home():
     body = f'''<h1>Lý thuyết xác suất thống kê · Phenikaa</h1>
 <p class="lead">Hệ thống tự học mở, tương tác cho học phần FFS703010 — bám đề cương, giáo trình Lecture Notes (Vũ Hữu Nhự), Kreyszig <i>Advanced Engineering Mathematics</i> Part G và các đề thi thật. Mỗi module có slide, ví dụ có lời giải, mô phỏng tương tác, ngân hàng 100–300 câu hỏi (ưu tiên câu gốc từ tài liệu) và tự luận.</p>
 <p><span class="tag">{ndone}/{len(MODS)} module đã xong</span><span class="tag">{tot_q} câu trắc nghiệm</span><span class="tag">Công thức KaTeX · chạy 100% trong trình duyệt</span></p>
+{callout('good', 'Mới: đề cuối kỳ thật HK1.2 2026–2027', '<p>8 mã đề cuối kỳ thật (kèm đề mẫu V2) và 24 mã mới, deck walkthrough ba bài tự luận: <a href="de-cuoi-ky-that/index.html">làm đề cuối kỳ</a> · <a href="bai-mau-cuoi-ky/index.html">walkthrough</a>.</p>')}
 {callout('good', 'Mới: đề giữa kỳ thật HK2.2 2025–2026', '<p>10 mã đề cùng một khung 9 câu, kèm 30 mã đề mới để luyện, chấm ngay và lời giải câu tự luận: <a href="de-thi-that-hk22/index.html">làm đề thật</a> · <a href="kho-de/index.html">xem toàn bộ kho đề</a>.</p>')}
 {callout('info', 'Cách học', '<ol><li>Xem slide của module (←/→, toàn màn hình).</li><li>Đọc ví dụ chi tiết và thử widget tương tác.</li><li>Làm quiz nhanh 10 câu, rồi vào ngân hàng luyện tập sâu.</li><li>Gần ngày thi: vào <a href="luyen-de/index.html">Luyện đề</a>; dùng <a href="bang-tra/index.html">Bảng tra</a> thay bảng A7/A8/A9.</li></ol>')}
 <h2 id="lo-trinh">Lộ trình theo đề cương (5 bài học → 13 module)</h2>{cards}'''
@@ -157,5 +158,7 @@ if __name__ == '__main__':
     build_exams()
     import bai_mau; bai_mau.build()
     import real_exam; real_exam.build_page()
+    import final_exam; final_exam.build_page()
+    import bai_mau_cuoi_ky; bai_mau_cuoi_ky.build()
     import kho_de; kho_de.build()
     print('built')

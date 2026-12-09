@@ -6,7 +6,7 @@ const BASE=(process.argv[2]||'http://localhost:18434/').replace(/\/?$/,'/');
 const PR=JSON.parse(fs.readFileSync(path.join(__dirname,'printed.json'))),IR=JSON.parse(fs.readFileSync(path.join(__dirname,'interp_ref.json')));
 (async()=>{const b=await puppeteer.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:'new',args:['--no-sandbox']});
 let fails=0,oks=0;const log=(ok,m)=>{if(!ok){fails++;console.log('FAIL',m)}else{oks++;if(process.env.V)console.log('ok  ',m)}};
-const PAGES=['','chuan-tac/','student/','chi-binh-phuong/','luyen-tra/','de-that/','in-bang/'];
+const PAGES=['','chuan-tac/','student/','chi-binh-phuong/','luyen-tra/','de-that/','de-cuoi-ky/','in-bang/'];
 async function open(u,w,h){const p=await b.newPage();await p.setViewport({width:w||1100,height:h||900});const errs=[];p.on('pageerror',e=>errs.push('pageerror '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});p.on('response',r=>{if(r.status()>=400)errs.push('HTTP '+r.status()+' '+r.url())});await p.goto(BASE+u,{waitUntil:'networkidle0'});return [p,errs]}
 const mn=s=>String(s).replace(/-/g,'−');
 const fill=async(h,v)=>{await h.evaluate(e=>{e.focus();e.select()});await h.press('Backspace');await h.type(String(v))};

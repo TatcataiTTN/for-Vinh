@@ -24,6 +24,7 @@ def run(mid):
     except ModuleNotFoundError: xm = None
     if om: om.build(Bo)
     import orig_hk22; orig_hk22.build(mid, Bo)
+    import orig_final; orig_final.build(mid, Bo)
     if gm: gm.build(Bg)
     if xm: xm.build(Bg)
     for suf in 'abcd':
