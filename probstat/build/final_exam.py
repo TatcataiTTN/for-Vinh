@@ -280,6 +280,7 @@ def build_page():
     import json
     from sitelib import page, write
     from hx import callout, ul, table
+    from sitelib import exam_links
     P = payload()
     data = json.dumps(P, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     fmts = table(['', 'Đề mẫu cuối kỳ V2 (4 mã đề)', 'Đề cuối kỳ HK1.2 2026–2027 (4 mã đề)'], [
@@ -304,7 +305,7 @@ def build_page():
 <h1>Đề cuối kỳ thật: HK1.2 2026–2027 và đề mẫu V2</h1>
 <p class="lead">Tám mã đề cuối kỳ (hai tài liệu, mỗi tài liệu 4 mã đề) và 24 mã đề mới cùng khung. Làm đề, chấm ngay có giải thích, tự luận có lời giải từng bước. Đáp số tính bằng chương trình và đối chiếu độc lập; giá trị tới hạn tra theo đúng quy ước bảng A8, A9, A10 của giáo trình.</p>
 {callout('good', 'Điều quan trọng nhất của đề cuối kỳ', ul(['<b>Không cần nội suy bảng.</b> Mọi giá trị tới hạn đều có sẵn ô: α = 1%, 2%, 3%, 5% là các hàng 99, 98, 97, 95 của A8; bậc tự do 19, 24, 40, 50, 100 đều là cột của A9. Đề giữa kỳ thì ngược lại, phải nội suy.', '<b>Đề HK1.2 chỉ kèm bảng A8, A9</b> (không có A7, A10): không có xác suất chuẩn từ A7 hay χ² ở phần tự luận.', '<b>Câu 3 có bẫy mẫu trái chiều</b> (V2 đề 2: x̄ = 494,6 &lt; 500 mà H₁: μ &gt; 500 ⇒ T âm, không bác bỏ).', 'Mã đề lặp nhiều: HK1.2 đề 3 và 4 dùng lại phần lớn trắc nghiệm của đề 2. Học một mã là phủ phần lớn.']))}
-<h2>Cấu trúc hai bộ đề</h2><div style="overflow:auto">{fmts}</div>
+{exam_links('../')}<h2>Cấu trúc hai bộ đề</h2><div style="overflow:auto">{fmts}</div>
 <h2>Câu 1: tám dạng trắc nghiệm</h2><div style="overflow:auto">{types}</div>
 <h2>Câu 2–4: ba bài tự luận</h2><div style="overflow:auto">{ess}</div>
 <h2>Luyện tập (chọn đáp án, điền đáp số, chấm ngay)</h2>

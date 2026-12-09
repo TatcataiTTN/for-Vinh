@@ -38,3 +38,10 @@ def write(relpath, content):
     p = os.path.join(ROOT, relpath); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(content)
 def load_bank(mid): return json.load(open(os.path.join(ROOT, 'data', 'qbank', mid + '.json'), encoding='utf-8'))
+
+def exam_links(r, items=None):
+    """Khối liên kết tới mọi bộ đề (r = tiền tố tới thư mục vi/). items: danh sách câu của module để đếm câu gốc từ đề thật."""
+    n_mid = sum(1 for i in (items or []) if 'HK2.2' in i['src']); n_fin = sum(1 for i in (items or []) if 'cuối kỳ' in i['src'].lower())
+    cnt = (f' Module này có <b>{n_mid}</b> câu gốc từ đề giữa kỳ thật HK2.2 và <b>{n_fin}</b> câu gốc từ các đề cuối kỳ (mọi năm, gồm HK1.2 2026–2027 và đề mẫu V2; lọc nguồn “Câu gốc” rồi tìm theo mã đề).' if items is not None else '')
+    return (f'<p><b>Liên kết đề thi:</b> <a href="{r}kho-de/index.html">Kho đề</a> · <a href="{r}de-thi-that-hk22/index.html">Đề giữa kỳ thật HK2.2</a> · <a href="{r}de-cuoi-ky-that/index.html">Đề cuối kỳ thật</a> · '
+            f'<a href="{r}bai-mau-giua-ky/index.html">Walkthrough giữa kỳ</a> · <a href="{r}bai-mau-cuoi-ky/index.html">Walkthrough cuối kỳ</a> · <a href="{r}bai-mau-tu-luan/index.html">Bài mẫu tự luận</a> · <a href="{r}luyen-de/index.html">Luyện đề</a>.{cnt}</p>')

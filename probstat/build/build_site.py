@@ -57,7 +57,7 @@ def build_module(mid):
 <h2>Bài giảng (slide)</h2>{deck(nsl, 'd-' + mid)}{diagram}
 <h2>Nội dung chi tiết, ví dụ và thực hành</h2>{autotex(c['notes'])}
 <h2>Tự kiểm tra nhanh (10 câu)</h2><p class="lead">Chọn đáp án để chấm ngay; mỗi câu đều có giải thích; có nút làm lại từng câu và cả bài.</p>{quiz_block('q-' + mid, quiz)}
-<h2>Luyện tập sâu</h2>{callout('info', f'Ngân hàng {len(bank["items"])} câu trắc nghiệm + {len(bank["essays"])} bài tự luận', f'<p>Câu gốc lấy từ giáo trình Lecture Notes, Kreyszig Problem Set và đề thi; lọc theo nguồn/mức/chủ đề, phản hồi tức thì có giải thích, có nút <b>↺ làm lại</b>.</p>{src_note}<p><a class="btn" href="luyen-tap/index.html">Vào luyện tập Module {mid[1:]} →</a></p>')}
+<h2>Luyện tập sâu</h2>{callout('info', f'Ngân hàng {len(bank["items"])} câu trắc nghiệm + {len(bank["essays"])} bài tự luận', f'<p>Câu gốc lấy từ giáo trình Lecture Notes, Kreyszig Problem Set và đề thi; lọc theo nguồn/mức/chủ đề, phản hồi tức thì có giải thích, có nút <b>↺ làm lại</b>.</p>{src_note}<p><a class="btn" href="luyen-tap/index.html">Vào luyện tập Module {mid[1:]} →</a></p>{exam_links("../", bank["items"])}')}
 {nav}'''
     write(f'vi/{meta["slug"]}/index.html', page(f'Module {mid[1:]}: {c["title"]}', body, 2, c['subtitle'], scripts=['deck.js', 'quiz.js'] + (SIMJS if c.get('sims') else [])))
     data = json.dumps(dict(module=mid, items=bank['items'], essays=bank['essays']), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
@@ -65,6 +65,7 @@ def build_module(mid):
 <h1>Luyện tập · Module {mid[1:]}: {esc(meta['short'])}</h1>
 <p class="lead">{len(bank['items'])} câu trắc nghiệm ({ng} câu gốc từ tài liệu, {nb} câu bổ sung) và {len(bank['essays'])} bài tự luận có lời giải. Tiến độ lưu trong trình duyệt của bạn (localStorage).</p>
 {src_note}
+{exam_links('../../', bank['items'])}
 <div id="bank"></div><script type="application/json" id="bank-data">{data}</script>'''
     write(f'vi/{meta["slug"]}/luyen-tap/index.html', page(f'Luyện tập Module {mid[1:]}', bb, 3, 'Ngân hàng câu hỏi', scripts=['bank.js'], math=False))
 
@@ -131,7 +132,7 @@ def build_exams():
         rng.shuffle(pool); pick = pool[:15]
         sets.append([dict(q=i['q'], opts=i['opts'], correct=i['correct'], explain=i['explain'], src=f'{mid.upper()} · ' + i['src']) for mid, i in pick])
     data = json.dumps(dict(sets=sets), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-    body = '<h1>Luyện đề</h1><p class="lead">Mười hai đề trắc nghiệm 15 câu, 30 phút, tạo từ câu gốc của các module (đề 1–5 theo chương, 6–8 tổng hợp, 9–12 theo khung giữa kỳ với 6 câu lấy từ đề thật HK2.2 2025–2026). Sau khi nộp bài có điểm thang 10 và giải thích từng câu; có nút làm lại.</p><div id="exam"></div><script type="application/json" id="exam-data">' + data + '</script>'
+    body = '<h1>Luyện đề</h1><p class="lead">Mười hai đề trắc nghiệm 15 câu, 30 phút, tạo từ câu gốc của các module (đề 1–5 theo chương, 6–8 tổng hợp, 9–12 theo khung giữa kỳ với 6 câu lấy từ đề thật HK2.2 2025–2026). Sau khi nộp bài có điểm thang 10 và giải thích từng câu; có nút làm lại.</p>' + exam_links('../') + '<div id="exam"></div><script type="application/json" id="exam-data">' + data + '</script>'
     write('vi/luyen-de/index.html', page('Luyện đề', body, 2, 'Luyện đề trắc nghiệm', scripts=['exam.js'], math=False))
     rs = ''.join(f'<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td><td>{o}</td><td>{float(c):.5g}</td><td>{"✓" if ok else "≈"}</td></tr>' for a, b, o, c, ok in rows())
     body = f'''<h1>Cấu trúc đề thi và đối chiếu đáp án chính thức</h1><p class="lead">Mọi đề cuối kỳ đã công bố (2021–2022; 2022–2023 HK1 2TC và HK2 3TC; đề mẫu 03/2024) có cùng khung 4–5 câu. Giữa kỳ: 8 câu trắc nghiệm + 1 câu tự luận (đề mẫu); đáp án giữa kỳ HK2 có 4 câu tham số hóa.</p>
@@ -160,5 +161,6 @@ if __name__ == '__main__':
     import real_exam; real_exam.build_page()
     import final_exam; final_exam.build_page()
     import bai_mau_cuoi_ky; bai_mau_cuoi_ky.build()
+    import bai_mau_giua_ky; bai_mau_giua_ky.build()
     import kho_de; kho_de.build()
     print('built')
