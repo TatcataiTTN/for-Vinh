@@ -1,20 +1,21 @@
 """Đáp án đầy đủ 8 mã đề cuối kỳ thật (HK1.2 2026–2027 và V2): một nguồn HTML (trên trang walkthrough) → docx/PDF.
 Đề, đáp án, lời giải lấy từ final_exam.py (cùng dữ liệu với trang Đề cuối kỳ thật)."""
-import os, subprocess, html as _h
+import os, re, subprocess, html as _h
 import final_exam as FE
 
 def _txt(s):
     """Chữ thường của đề: escape, giữ lại thẻ sub/sup."""
     s = _h.escape(str(s), quote=False)
+    s = s.replace('&lt;br&gt;', '<br>')
+    s = re.sub(r'_\{([^}]*)\}', r'<sub>\1</sub>', s)
     for t in ('sub', 'sup', 'b', 'i'):
         s = s.replace(f'&lt;{t}&gt;', f'<{t}>').replace(f'&lt;/{t}&gt;', f'</{t}>')
     return s
 
 def exams():
-    out = []
-    for i in range(1, 5): out.append((f'hk{i}', f'HK1.2 2026–2027, đề {i}', FE.hk12_mcq(i), FE.hk12_ess(i)))
-    for i in range(1, 5): out.append((f'v{i}', f'Đề mẫu V2, đề {i}', FE.v2_mcq(i), FE.v2_ess(i)))
-    return out
+    names = [f'HK1.2 2026–2027, đề {i}' for i in range(1, 5)] + [f'Đề mẫu V2, đề {i}' for i in range(1, 5)]
+    keys = [f'hk{i}' for i in range(1, 5)] + [f'v{i}' for i in range(1, 5)]
+    return [(k, n, e['mcq'], e['ess']) for k, n, e in zip(keys, names, FE.build_all()[:8])]
 
 def fragment(wrap=True):
     E = exams(); o = ['<h2>Đáp án đầy đủ 8 mã đề cuối kỳ thật</h2><p>Đáp án tự soạn để ôn tập, không phải đáp án chính thức của trường. Câu 1 mỗi ý 0,5 điểm; Câu 2–4 mỗi câu 2 điểm.</p>']

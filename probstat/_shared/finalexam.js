@@ -6,7 +6,7 @@ var KEY='probstat-finalexam-best',best={};try{best=JSON.parse(localStorage.getIt
 function save(){try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}}
 var cur=0,left=5400,timer=null,graded=false,pick={};
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
-function subs(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;(\/?)(sub|sup|b|i)&gt;/g,'<$1$2>').replace(/([UtΦ])_\{([^}]+)\}/g,'$1<sub>$2</sub>').replace(/([Ut])_α/g,'$1<sub>α</sub>')}
+function subs(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;(\/?)(sub|sup|b|i|br)&gt;/g,'<$1$2>').replace(/([UtΦ])_\{([^}]+)\}/g,'$1<sub>$2</sub>').replace(/([Ut])_α/g,'$1<sub>α</sub>')}
 function fmt(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
 function num(s){if(s==null)return NaN;s=String(s).trim().replace(/\s+/g,'').replace('−','-');if(!s)return NaN;s=s.replace(',','.');return /^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s)?parseFloat(s):NaN}
 function show(x){return String(parseFloat(Number(x).toFixed(4)))}

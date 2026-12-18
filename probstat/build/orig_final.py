@@ -27,7 +27,7 @@ def fmt_iv(lo, hi): return f'({f(lo,3)}; {f(hi,3)})'
 
 def build(mid, B):
     if mid not in ('m03', 'm05', 'm06', 'm07', 'm08', 'm10', 'm11', 'm13'): return
-    rng = random.Random(4000 + int(mid[1:])); TOP = topic(mid); exams = [e for e in FE.build_all() if e['group'] != 'new']
+    rng = random.Random(4000 + int(mid[1:])); TOP = topic(mid); exams = [e for e in FE.build_all(rich=False) if e['group'] != 'new']
     def add(stem, ok, bad, expl, lvl, tkey, src):
         bad = [b for b in bad if b != ok]
         uniq = []

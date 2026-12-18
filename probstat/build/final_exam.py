@@ -4,6 +4,7 @@ import math, random, html as _h
 from fractions import Fraction as Fr
 import numpy as np
 from scipy import stats as st
+from mcq_notes import enrich
 
 # ───────── tra bảng theo đúng cách in
 def z_tab(P):            # A8: z(Φ) tại hàng P%, 3 chữ số
@@ -12,7 +13,11 @@ def t_tab(F, df):        # A9: 2 chữ số (1 chữ số khi ≥ 10)
     v = float(st.t.ppf(F, df)) + 1e-12
     return round(v, 1) if v >= 10 else round(v, 2)
 A9_DF = list(range(1, 21)) + [22, 24, 26, 28, 30, 40, 50, 100, 200]
-def fd(x, d=3): return f'{x:.{d}f}'.replace('-', '−')
+def fd(x, d=3):
+    s = f'{x:.{d}f}'
+    if float(s) == 0: s = s.lstrip('-')          # không in “−0.000”
+    return s.replace('-', '−')
+def fi(x): return str(int(round(x))) if abs(x - round(x)) < 1e-9 else fd(x, 1 if abs(x * 10 - round(x * 10)) < 1e-9 else 2)
 def fq(fr):              # phân số tối giản dạng a/b
     fr = Fr(fr).limit_denominator(10000); return str(fr.numerator) if fr.denominator == 1 else f'{fr.numerator}/{fr.denominator}'
 def stat_grp(cls, f):
@@ -29,7 +34,7 @@ def ess_ci(title, intro, cls=None, vals=None, f=None, conf=0.95, sigma=None, uni
     else: df = n - 1; assert df in A9_DF, df; crit = t_tab(1 - a / 2, df); lab = f't<sub>{fd(a/2,3).rstrip("0")}</sub>({df})'; exact = float(st.t.ppf(1 - a / 2, df)); e = crit * math.sqrt(s2 / n); eex = exact * math.sqrt(s2 / n)
     assert abs(crit - exact) < 0.0061 * max(1, exact), (crit, exact)
     lo, hi = xb - e, xb + e
-    return dict(kind='ci', title=title, intro=intro, cls=cls, vals=vals, f=f, conf=conf, sigma=sigma, m=m, n=n, xb=xb, s2=s2, crit=crit, lab=lab, e=e, lo=lo, hi=hi, exact=(xb - eex, xb + eex), unit=unit)
+    return dict(kind='ci', title=title, intro=intro, cls=cls, vals=vals, f=f, conf=conf, sigma=sigma, m=m, n=n, xb=xb, s2=s2, crit=crit, lab=lab, e=e, lo=lo, hi=hi, exact=(xb - eex, xb + eex), unit=unit, topic=topic or 'trung bình cần ước lượng')
 def ess_test(title, intro, mu0, side, alpha, cls=None, vals=None, f=None, unit=''):
     m, n, xb, s2 = stat_grp(cls, f) if cls else stat_vals(vals, f)
     df = n - 1; assert df in A9_DF, df
@@ -56,11 +61,18 @@ def ess_payload(e):
         data = ('; '.join(f'{l}: {c}' for l, c in zip(labs, e['f'])))
         txt = e['intro'] + f' Số liệu (giá trị: số lượng): {data}.'
         mid = e['m']; n = e['n']
-        rows = ''.join(f'<tr><td>{l}</td><td>{c}</td><td>{fd(mm,1) if not float(mm).is_integer() else int(mm)}</td><td>{fd(c*mm,1)}</td><td>{fd(c*mm*mm,1)}</td></tr>' for l, c, mm in zip(labs, e['f'], mid))
+        rows = ''.join(f'<tr><td>{l}</td><td>{c}</td><td>{fi(mm)}</td><td>{fi(c*mm)}</td><td>{fi(c*mm*mm)}</td></tr>' for l, c, mm in zip(labs, e['f'], mid))
         sxm = sum(c * mm for c, mm in zip(e['f'], mid)); sxm2 = sum(c * mm * mm for c, mm in zip(e['f'], mid))
         sol = (f'<p><b>Bước 1 · thống kê mẫu.</b> {"Dùng trung điểm lớp" if e["cls"] else "Dùng giá trị rời"}:</p><table class="t"><tr><th>{"Lớp" if e["cls"] else "Giá trị"}</th><th>f</th><th>m</th><th>f·m</th><th>f·m²</th></tr>{rows}'
-               f'<tr><td><b>Tổng</b></td><td><b>{n}</b></td><td></td><td><b>{fd(sxm,1)}</b></td><td><b>{fd(sxm2,1)}</b></td></tr></table>'
-               f'<p>x̄ = {fd(sxm,1)}/{n} = <b>{fd(e["xb"],4)}</b>; s² = (Σf·m² − n·x̄²)/(n − 1) = <b>{fd(e["s2"],4)}</b>, s = {fd(math.sqrt(e["s2"]),4)} (chia n − 1).</p>')
+               f'<tr><td><b>Tổng</b></td><td><b>{n}</b></td><td></td><td><b>{fi(sxm)}</b></td><td><b>{fi(sxm2)}</b></td></tr></table>'
+               f'<p>x̄ = Σf·m/n = {fi(sxm)}/{n} = <b>{fd(e["xb"],4)}</b>.</p>')
+        if not (k == 'ci' and e['sigma'] is not None):
+            num_s2 = sxm2 - sxm * sxm / n
+            assert abs(num_s2 / (n - 1) - e['s2']) < 1e-9
+            sol += (f'<p>s² = [Σf·m² − (Σf·m)²/n]/(n − 1) = ({fi(sxm2)} − {fi(sxm)}²/{n})/{n-1} = {fd(num_s2,4)}/{n-1} = <b>{fd(e["s2"],4)}</b>; '
+                    f's = √{fd(e["s2"],4)} = <b>{fd(math.sqrt(e["s2"]),4)}</b>.</p>')
+        else:
+            sol += '<p>Ý này đã cho σ nên chỉ cần x̄, không cần tính s².</p>'
         num('xb', 'x̄ =', e['xb'], 0.01 * max(1, abs(e['xb'])) * 0.1, 0.5)
         if k == 'ci':
             a = 1 - e['conf']; pc = int(round(e['conf'] * 100))
@@ -73,6 +85,8 @@ def ess_payload(e):
                 sol += (f'<p><b>Bước 2 · giá trị tới hạn (σ chưa biết ⇒ dùng t, n − 1 = {n-1} bậc tự do).</b> F = 1 − α/2 = {1-a/2:g} ⇒ bảng A9 cột {n-1}, hàng {1-a/2:g}: <b>{e["crit"]}</b>.</p>'
                         f'<p><b>Bước 3 · khoảng.</b> e = t·s/√n = {e["crit"]}·{fd(math.sqrt(e["s2"]),4)}/√{n} = {fd(e["e"],4)}; khoảng <b>({fd(e["lo"],3)}; {fd(e["hi"],3)})</b>.</p>')
                 num('s2', 's² =', e['s2'], 0.02 * max(1, e['s2']) * 0.5, 0.25)
+            u_ = (' ' + e['unit']) if e['unit'] else ''
+            sol += f'<p><b>Kết luận.</b> Với độ tin cậy {pc}%, {e["topic"]} nằm trong khoảng ({fd(e["lo"],3)}; {fd(e["hi"],3)}){u_}.</p>'
             fields[0]['pts'] = 0.5
             num('crit', 'giá trị tới hạn =', e['crit'], 0.011, 0.25 if e['sigma'] is None else 0.5)
             tol = max(0.011, 0.012 * e['e'])
@@ -99,15 +113,24 @@ def ess_payload(e):
         rows = ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{fd(a-mx,2)}</td><td>{fd(b-my,2)}</td><td>{fd((a-mx)*(b-my),3)}</td><td>{fd((a-mx)**2,3)}</td><td>{fd((b-my)**2,3)}</td></tr>' for a, b in zip(xs, ys))
         sxy = float(sum((a - mx) * (b - my) for a, b in zip(xs, ys))); sxx = float(sum((a - mx) ** 2 for a in xs)); syy = float(sum((b - my) ** 2 for b in ys))
         txt = e['intro'] + ' Số liệu: ' + '; '.join(f'({a}; {b})' for a, b in zip(xs, ys)) + f'. Hãy tính hệ số tương quan mẫu giữa {e["xn"]} và {e["yn"]}.'
-        sol = (f'<p>x̄ = {fd(mx,3)}, ȳ = {fd(my,3)}.</p><table class="t"><tr><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x−x̄)(y−ȳ)</th><th>(x−x̄)²</th><th>(y−ȳ)²</th></tr>{rows}<tr><td colspan="4"><b>Tổng</b></td><td><b>{fd(sxy,3)}</b></td><td><b>{fd(sxx,3)}</b></td><td><b>{fd(syy,3)}</b></td></tr></table>'
-               f'<p>r = S<sub>xy</sub>/√(S<sub>xx</sub>·S<sub>yy</sub>) = {fd(sxy,3)}/√({fd(sxx,3)}·{fd(syy,3)}) = <b>{fd(e["r"],4)}</b>. r gần 1 ⇒ tương quan tuyến tính dương rất mạnh.</p>')
+        sol = (f'<p>x̄ = ({" + ".join(f"{a:g}" for a in xs)})/{n} = <b>{fd(mx,3)}</b>; ȳ = ({" + ".join(f"{b:g}" for b in ys)})/{n} = <b>{fd(my,3)}</b>.</p><table class="t"><tr><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x−x̄)(y−ȳ)</th><th>(x−x̄)²</th><th>(y−ȳ)²</th></tr>{rows}<tr><td colspan="4"><b>Tổng</b></td><td><b>{fd(sxy,3)}</b></td><td><b>{fd(sxx,3)}</b></td><td><b>{fd(syy,3)}</b></td></tr></table>'
+               f'<p>r = S<sub>xy</sub>/√(S<sub>xx</sub>·S<sub>yy</sub>) = {fd(sxy,3)}/√({fd(sxx,3)}·{fd(syy,3)}) = <b>{fd(e["r"],4)}</b>.</p>'
+               f'<p><b>Kết luận.</b> r = {fd(e["r"],4)} {"dương" if e["r"] > 0 else "âm"} và |r| {"gần 1" if abs(e["r"]) >= 0.9 else "khá lớn" if abs(e["r"]) >= 0.7 else "không lớn"}: {e["xn"]} và {e["yn"]} có tương quan tuyến tính {"thuận" if e["r"] > 0 else "nghịch"} {"rất mạnh" if abs(e["r"]) >= 0.9 else "mạnh" if abs(e["r"]) >= 0.7 else "yếu đến trung bình"}.</p>')
         assert abs(sxy / math.sqrt(sxx * syy) - e['r']) < 1e-12
         num('r', 'r =', e['r'], 0.0012, 2.0)
     else:
         xs, ys = e['x'], e['y']; mx, my = np.mean(xs), np.mean(ys); sxy = float(sum((a - mx) * (b - my) for a, b in zip(xs, ys))); sxx = float(sum((a - mx) ** 2 for a in xs))
         txt = e['intro'] + ' Số liệu: ' + '; '.join(f'({a}; {b})' for a, b in zip(xs, ys)) + f'. (a) Tìm đường hồi quy tuyến tính của {e["yn"]} theo {e["xn"]}. (b) Ước lượng {e["yn"]} khi {e["xn"]} = {e["x0"]:g}.'
-        sol = (f'<p>x̄ = {fd(mx,3)}, ȳ = {fd(my,3)}, S<sub>xx</sub> = {fd(sxx,3)}, S<sub>xy</sub> = {fd(sxy,3)}.</p><p>k₁ = S<sub>xy</sub>/S<sub>xx</sub> = <b>{fd(e["k1"],4)}</b>; k₀ = ȳ − k₁x̄ = <b>{fd(e["k0"],4)}</b>. Đường hồi quy: y = {fd(e["k0"],4)} + {fd(e["k1"],4)}x.</p>'
-               f'<p>(b) ŷ({e["x0"]:g}) = {fd(e["k0"],4)} + {fd(e["k1"],4)}·{e["x0"]:g} = <b>{fd(e["y0"],3)}</b>.</p>')
+        n = len(xs)
+        rows = ''.join(f'<tr><td>{a:g}</td><td>{b:g}</td><td>{fd(a-mx,2)}</td><td>{fd(b-my,2)}</td><td>{fd((a-mx)*(b-my),3)}</td><td>{fd((a-mx)**2,3)}</td></tr>' for a, b in zip(xs, ys))
+        k1, k0, y0 = e['k1'], e['k0'], e['y0']
+        sol = (f'<p><b>Bước 1 · trung bình.</b> x̄ = ({" + ".join(f"{a:g}" for a in xs)})/{n} = <b>{fd(mx,3)}</b>; ȳ = ({" + ".join(f"{b:g}" for b in ys)})/{n} = <b>{fd(my,3)}</b>.</p>'
+               f'<p><b>Bước 2 · bảng tổng.</b></p><table class="t"><tr><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x−x̄)(y−ȳ)</th><th>(x−x̄)²</th></tr>{rows}'
+               f'<tr><td colspan="4"><b>Tổng</b></td><td><b>{fd(sxy,3)}</b></td><td><b>{fd(sxx,3)}</b></td></tr></table>'
+               f'<p><b>Bước 3 · hệ số.</b> k₁ = S<sub>xy</sub>/S<sub>xx</sub> = {fd(sxy,3)}/{fd(sxx,3)} = <b>{fd(k1,4)}</b>; k₀ = ȳ − k₁x̄ = {fd(my,3)} − {fd(k1,4)}·{fd(mx,3)} = <b>{fd(k0,4)}</b>.</p>'
+               f'<p><b>(a)</b> Đường hồi quy: y = {fd(k0,4)} + {fd(k1,4)}x.</p>'
+               f'<p><b>(b)</b> ŷ({e["x0"]:g}) = {fd(k0,4)} + {fd(k1,4)}·{e["x0"]:g} = <b>{fd(y0,3)}</b>.</p>'
+               f'<p><b>Kết luận.</b> {e["xn"]} tăng 1 đơn vị thì {e["yn"]} {"tăng" if k1 > 0 else "giảm"} trung bình {fd(abs(k1),4)}; khi {e["xn"]} = {e["x0"]:g} thì {e["yn"]} dự đoán khoảng {fd(y0,3)}.</p>')
         num('k0', 'k₀ =', e['k0'], 0.012 + 0.003 * abs(e['k0']), 0.75); num('k1', 'k₁ =', e['k1'], 0.0012 + 0.003 * abs(e['k1']), 0.75); num('y0', 'ŷ =', e['y0'], 0.02 + 0.003 * abs(e['y0']), 0.5)
     tot = round(sum(f['pts'] for f in fields), 3)
     return dict(title=e['title'], text=txt, fields=fields, sol=sol, total=tot)
@@ -146,16 +169,16 @@ def hk12_mcq(i):
 
 def hk12_ess(i):
     C5 = lambda a, w, n=5: [(a + w * j, a + w * (j + 1)) for j in range(n)]
-    if i == 1: return [ess_ci('Câu 2 (2 điểm)', 'Khảo sát thời gian đọc sách hằng tuần (giờ) của sinh viên, biết phân phối chuẩn.', C5(2, 2), None, [11, 22, 37, 23, 8], 0.95),
+    if i == 1: return [ess_ci('Câu 2 (2 điểm)', 'Khảo sát thời gian đọc sách hằng tuần (giờ) của sinh viên, biết phân phối chuẩn.', C5(2, 2), None, [11, 22, 37, 23, 8], 0.95, unit='giờ', topic='thời gian đọc sách trung bình hằng tuần'),
                        ess_test('Câu 3 (2 điểm)', 'Công ty vận chuyển công bố thời gian giao hàng trung bình là 40 phút; nghi ngờ thực tế dài hơn. Giả sử phân phối chuẩn.', 40, '>', 0.05, C5(35, 2), None, [3, 5, 10, 14, 9]),
                        ess_corr('Câu 4 (2 điểm)', 'Quãng đường X (km) từ nhà đến nơi làm việc và thời gian di chuyển Y (phút).', [2, 4, 6, 8, 10], [12, 19, 18, 29, 34], 'quãng đường', 'thời gian di chuyển')]
-    if i == 2: return [ess_ci('Câu 2 (2 điểm)', 'Khảo sát thời gian tập thể dục hằng ngày (phút) của người dân một khu dân cư, phân phối chuẩn.', C5(20, 4), None, [12, 26, 34, 20, 9], 0.95),
+    if i == 2: return [ess_ci('Câu 2 (2 điểm)', 'Khảo sát thời gian tập thể dục hằng ngày (phút) của người dân một khu dân cư, phân phối chuẩn.', C5(20, 4), None, [12, 26, 34, 20, 9], 0.95, unit='phút', topic='thời gian tập thể dục trung bình hằng ngày'),
                        ess_test('Câu 3 (2 điểm)', 'Trung tâm ngoại ngữ đặt mục tiêu điểm Tiếng Anh trung bình là 70; sau khi áp dụng phương pháp mới, kiểm định xem điểm trung bình có lớn hơn 70 hay không. Giả sử phân phối chuẩn.', 70, '>', 0.05, C5(60, 4), None, [3, 6, 10, 13, 9]),
                        ess_corr('Câu 4 (2 điểm)', 'Nhiệt độ môi trường X (°C) và số lượng kem bán ra mỗi ngày Y trong 5 ngày.', [20, 22, 24, 26, 28], [31, 36, 34, 42, 49], 'nhiệt độ', 'số lượng kem')]
-    if i == 3: return [ess_ci('Câu 2 (2 điểm)', 'Khảo sát mức chi tiêu hằng tháng (triệu đồng) của sinh viên khu ký túc xá, phân phối chuẩn.', C5(2, 2), None, [2, 4, 10, 6, 3], 0.95),
+    if i == 3: return [ess_ci('Câu 2 (2 điểm)', 'Khảo sát mức chi tiêu hằng tháng (triệu đồng) của sinh viên khu ký túc xá, phân phối chuẩn.', C5(2, 2), None, [2, 4, 10, 6, 3], 0.95, unit='triệu đồng', topic='mức chi tiêu trung bình hằng tháng'),
                        ess_test('Câu 3 (2 điểm)', 'Nhà máy công bố trọng lượng trung bình mỗi gói là 50 gram; nghi ngờ thực tế lớn hơn. Giả sử phân phối chuẩn.', 50, '>', 0.05, C5(45, 2), None, [1, 3, 10, 8, 3]),
                        ess_corr('Câu 4 (2 điểm)', 'Nhiệt độ môi trường X (°C) và số lượng kem bán ra mỗi ngày Y trong 5 ngày.', [20, 22, 24, 26, 28], [31, 36, 34, 42, 49], 'nhiệt độ', 'số lượng kem')]
-    return [ess_ci('Câu 2 (2 điểm)', 'Khảo sát mức lương hằng tháng (triệu đồng) của nhân viên một khu công nghiệp, phân phối chuẩn.', C5(10, 4), None, [2, 6, 10, 5, 2], 0.95),
+    return [ess_ci('Câu 2 (2 điểm)', 'Khảo sát mức lương hằng tháng (triệu đồng) của nhân viên một khu công nghiệp, phân phối chuẩn.', C5(10, 4), None, [2, 6, 10, 5, 2], 0.95, unit='triệu đồng', topic='mức lương trung bình hằng tháng'),
             ess_test('Câu 3 (2 điểm)', 'Công ty công bố định mức nguyên liệu là 100 gram mỗi sản phẩm; nghi ngờ mức tiêu hao thực tế lớn hơn. Giả sử phân phối chuẩn.', 100, '>', 0.05, C5(96, 2), None, [1, 4, 10, 7, 3]),
             ess_corr('Câu 4 (2 điểm)', 'Số năm kinh nghiệm X và năng suất lao động Y (sản phẩm/ngày) của một số công nhân.', [2, 4, 6, 8, 10], [15, 20, 25, 30, 38], 'số năm kinh nghiệm', 'năng suất lao động')]
 
@@ -172,7 +195,7 @@ def v2_mcq(i):
     t1 = mcq('X chuẩn với σ² = 16, mẫu n = 25, kiểm định H₀: μ = 50 với H₁: μ > 50 ở mức α = 1%. Miền bác bỏ của T = (X̄ − μ₀)/(σ/√n) là', ['{|T| > 2.576}', '{T > 2.326}', '{T > 2.576}', '{T < −2.326}'], 1, 'Một phía phải: T > U<sub>α</sub> = 2.326 (A8 hàng 99).')
     c1 = mcq('Mẫu n = 15 từ tập nền chuẩn, kiểm định H₀: σ² = 10 với H₁: σ² > 10 ở mức α = 5%. Miền bác bỏ của T = (n − 1)S²/σ₀² là', ['{T > 26.11}', '{T < 23.68}', '{T > 23.68}', '{T < 6.57}'], 2, 'Một phía phải: T > χ²<sub>0.05</sub>(14) = 23.68 (bảng A10, F = 0.95, 14 bậc tự do).')
     c2 = mcq('Mẫu n = 15 từ tập nền chuẩn, kiểm định H₀: σ² = 10 với H₁: σ² < 10 ở mức α = 1%. Miền bác bỏ của T = (n − 1)S²/σ₀² là', ['{T < 4.07}', '{T > 29.14}', '{T < 4.66}', '{T > 4.66}'], 2, 'Một phía trái: T < χ²<sub>0.99</sub>(14) = 4.66 (bảng A10, F = 0.01, 14 bậc tự do).')
-    g1 = mcq('Đo sự giảm thể tích y (%) của tấm da dưới áp lực x (atm): x = 4000, 6000, 8000, 10000; y = 2.3, 4.1, 5.7, 6.9. Hệ số hồi quy của y theo x là', ['k₁ = 0.22', 'k₁ = 0.00077', 'k₁ = 0.0077', 'Đáp án khác'], 1, 'S<sub>xy</sub> = 7700, S<sub>xx</sub> = 10⁷ ⇒ k₁ = 0.00077.')
+    g1 = mcq('Đo sự giảm thể tích y (%) của tấm da dưới áp lực x (atm): x = 4000, 6000, 8000, 10000; y = 2.3, 4.1, 5.7, 6.9. Hệ số hồi quy của y theo x là', ['k₁ = 0.22', 'k₁ = 0.00077', 'k₁ = 0.0077', 'Đáp án khác'], 1, 'S<sub>xy</sub> = 15400, S<sub>xx</sub> = 2·10⁷ ⇒ k₁ = 0.00077.')
     g2 = mcq('Đo thời gian gia nhiệt x (phút) và độ nở dài y (mm): x = 10, 20, 30, 40; y = 1.2, 1.8, 2.6, 3.2. Hệ số hồi quy k₁ của y theo x là', ['k₁ = 0.1068', 'k₁ = 0.068', 'k₁ = 0.92', 'Đáp án khác'], 1, 'S<sub>xy</sub> = 34, S<sub>xx</sub> = 500 ⇒ k₁ = 0.068 (k₀ = 0.5).')
     h1 = mcq('Chi phí quảng cáo x = 2, 5, 8, 11 (triệu) và doanh thu y = 15, 38, 52, 72. Đường hồi quy là y = 25/6 + (37/6)x. Khi x = 15 triệu, doanh thu xấp xỉ', ['292/3', '290/3', '87.923', '91.23'], 1, 'ŷ = 25/6 + (37/6)·15 = 580/6 = 290/3 ≈ 96.667 (đường cho sẵn khớp hồi quy tính từ số liệu).')
     h2 = mcq('Chi phí quảng cáo x = 2, 5, 8, 11 và doanh thu y = 16, 27, 42, 63. Đường hồi quy là y = 16/5 + (26/5)x. Khi x = 15 triệu, doanh thu là', ['92.6', '71.5', '81.2', 'Đáp án khác'], 2, 'ŷ = 3.2 + 5.2·15 = 81.2.')
@@ -180,16 +203,16 @@ def v2_mcq(i):
 
 def v2_ess(i):
     C5 = lambda a, w, n=5: [(a + w * j, a + w * (j + 1)) for j in range(n)]
-    if i == 1: return [ess_ci('Câu 2 (2 điểm)', 'Tuổi thọ bóng đèn (giờ) tuân theo phân phối chuẩn, σ = 120 giờ.', C5(800, 100), None, [5, 7, 9, 6, 3], 0.95, 120),
+    if i == 1: return [ess_ci('Câu 2 (2 điểm)', 'Tuổi thọ bóng đèn (giờ) tuân theo phân phối chuẩn, σ = 120 giờ.', C5(800, 100), None, [5, 7, 9, 6, 3], 0.95, 120, unit='giờ', topic='tuổi thọ trung bình của bóng đèn'),
                        ess_test('Câu 3 (2 điểm)', 'Nhà máy gạo công bố trọng lượng trung bình mỗi bao là 50 kg; nghi ngờ thiếu cân, lấy 41 bao. Giả sử phân phối chuẩn.', 50, '<', 0.05, C5(47, 1), None, [5, 9, 14, 8, 5]),
                        ess_reg('Câu 4 (2 điểm)', 'Khảo sát chi phí quảng cáo x và doanh thu y (triệu đồng).', [2, 5, 8, 11], [16, 27, 42, 60], 15, 'x', 'y')]
-    if i == 2: return [ess_ci('Câu 2 (2 điểm)', 'Thời gian sinh viên dùng internet (giờ/tuần) tuân theo phân phối chuẩn, σ = 4.', [(18, 20), (21, 23), (24, 26), (27, 29), (30, 32)], None, [4, 6, 9, 7, 3], 0.90, 4),
+    if i == 2: return [ess_ci('Câu 2 (2 điểm)', 'Thời gian sinh viên dùng internet (giờ/tuần) tuân theo phân phối chuẩn, σ = 4.', [(18, 20), (21, 23), (24, 26), (27, 29), (30, 32)], None, [4, 6, 9, 7, 3], 0.90, 4, unit='giờ', topic='thời gian dùng internet trung bình mỗi tuần'),
                        ess_test('Câu 3 (2 điểm)', 'Công ty pin công bố thời gian dùng trung bình 500 giờ; kiểm tra 51 viên, kiểm định xem trung bình thực tế có lớn hơn 500 giờ hay không. Giả sử phân phối chuẩn.', 500, '>', 0.01, C5(470, 10), None, [6, 10, 20, 10, 5]),
                        ess_corr('Câu 4 (2 điểm)', 'Số giờ học X và điểm kiểm tra cuối kỳ Y của học sinh.', [5, 8, 12, 15, 18], [5.5, 6.0, 7.2, 8.0, 8.5], 'số giờ học', 'điểm kiểm tra')]
-    if i == 3: return [ess_ci('Câu 2 (2 điểm)', 'Tuổi thọ (tuần) của một giống cá, phân phối chuẩn, σ chưa biết.', None, [11, 14, 17, 20, 23], [2, 4, 6, 5, 3], 0.95),
+    if i == 3: return [ess_ci('Câu 2 (2 điểm)', 'Tuổi thọ (tuần) của một giống cá, phân phối chuẩn, σ chưa biết.', None, [11, 14, 17, 20, 23], [2, 4, 6, 5, 3], 0.95, unit='tuần', topic='tuổi thọ trung bình của giống cá'),
                        ess_test('Câu 3 (2 điểm)', 'Nhà sản xuất sữa bột công bố khối lượng trung bình mỗi hộp là 400 g; nghi ngờ có thể không đúng mức công bố, lấy 25 hộp. Giả sử phân phối chuẩn.', 400, '≠', 0.05, C5(390, 5, 4), None, [4, 6, 9, 6]),
                        ess_reg('Câu 4 (2 điểm)', 'Khảo sát chi phí quảng cáo x và doanh thu y (triệu đồng).', [2, 5, 7, 13], [18, 29, 46, 69], 15, 'x', 'y')]
-    return [ess_ci('Câu 2 (2 điểm)', 'Tuổi thọ (tuần) của một giống cá, phân phối chuẩn, σ chưa biết.', None, [12, 15, 18, 21, 24], [4, 6, 7, 5, 3], 0.95),
+    return [ess_ci('Câu 2 (2 điểm)', 'Tuổi thọ (tuần) của một giống cá, phân phối chuẩn, σ chưa biết.', None, [12, 15, 18, 21, 24], [4, 6, 7, 5, 3], 0.95, unit='tuần', topic='tuổi thọ trung bình của giống cá'),
             ess_test('Câu 3 (2 điểm)', 'Hãng dược công bố đường huyết trung bình sau khi dùng thuốc là 100 mg/dL; nghi ngờ không đúng mức công bố, kiểm tra 101 bệnh nhân. Giả sử phân phối chuẩn.', 100, '≠', 0.05, C5(90, 5, 4), None, [15, 35, 35, 16]),
             ess_corr('Câu 4 (2 điểm)', 'Số giờ học X và điểm kiểm tra cuối kỳ Y của học sinh.', [5, 8, 12, 15, 18], [5.5, 6.0, 7.2, 8.1, 9.5], 'số giờ học', 'điểm kiểm tra')]
 
@@ -245,7 +268,7 @@ def gen_new(i, seed=2027):
     unit, who = SCEN[i % len(SCEN)]; n_opts = [20, 21, 23, 25, 27, 29, 31, 41, 51, 101]; n = n_opts[(i * 3 + 1) % len(n_opts)]
     w = rng.choice([2, 4, 5]); a0c = rng.choice([10, 20, 30, 40]); cls = [(a0c + w * j, a0c + w * (j + 1)) for j in range(5)]
     base = np.array([0.1, 0.22, 0.34, 0.22, 0.12]); fr = np.floor(base * n).astype(int); fr[2] += n - fr.sum(); f2 = [int(x) for x in fr]
-    L2 = [ess_ci('Câu 2 (2 điểm)', f'Khảo sát {unit} của {who}, biết phân phối chuẩn.', cls, None, f2, 0.95)]
+    L2 = [ess_ci('Câu 2 (2 điểm)', f'Khảo sát {unit} của {who}, biết phân phối chuẩn.', cls, None, f2, 0.95, topic=f'giá trị trung bình của {unit}')]
     n3 = n_opts[(i * 5 + 4) % len(n_opts)]; w3 = rng.choice([2, 3, 4]); a3 = rng.choice([30, 40, 60]); cls3 = [(a3 + w3 * j, a3 + w3 * (j + 1)) for j in range(5)]
     b3 = np.array([0.08, 0.2, 0.34, 0.24, 0.14]); f3 = np.floor(b3 * n3).astype(int); f3[2] += n3 - f3.sum(); f3 = [int(x) for x in f3]
     side3 = rng.choice(['>', '<', '≠']); mid3 = a3 + w3 * 2.5; mu03 = round(mid3 + rng.choice([-1, 0, 0.5, 1]) * w3 * 0.5, 1); al3 = rng.choice([0.05, 0.01, 0.05])
@@ -254,12 +277,14 @@ def gen_new(i, seed=2027):
     L2.append(ess_corr('Câu 4 (2 điểm)', 'Khảo sát mối quan hệ giữa hai đại lượng X và Y.', xs4, ys4, 'X', 'Y'))
     return L, L2
 
-def build_all():
+def build_all(rich=True):
     ex = []
     for i in range(1, 5): ex.append(dict(code=f'HK1.2-Đề {i}', group='real_hk12', src=H(i), form='hk12', mcq=hk12_mcq(i), ess=hk12_ess(i)))
     for i in range(1, 5): ex.append(dict(code=f'V2-Đề {i}', group='real_v2', src=V(i), form='v2', mcq=v2_mcq(i), ess=v2_ess(i)))
     for i in range(24):
         m, e = gen_new(i); ex.append(dict(code=f'C{i+1:02d}', group='new', src='mã đề mới cùng khung HK1.2', form='hk12', mcq=m, ess=e))
+    if rich:                      # trang đề và file đáp án dùng lời giải đầy đủ; ngân hàng câu hỏi giữ lời giải ngắn (chữ thuần)
+        for e in ex: e['mcq'] = [enrich(q) for q in e['mcq']]
     return ex
 
 def payload():
