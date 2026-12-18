@@ -6,6 +6,7 @@ from scipy import stats as st
 from hx import *
 from sitelib import page, write
 import final_exam as FE
+import dapan_ck as DA
 
 def fl(x, d=3): return f'{x:.{d}f}'.replace('-', '−')
 def fk(x, d=3): return f'{x:.{d}f}'.replace('.', '{,}').replace('-', '−') if False else f'{x:.{d}f}'.replace('-', '-')
@@ -44,6 +45,22 @@ def slides():
     k1v = float(np.polyfit([5, 10, 15, 20], [1.1, 1.5, 2.2, 2.6], 1)[0]); assert abs(k1v - 0.104) < 1e-9
     S.append((sl(steps(['x = 5, 10, 15, 20; y = 1.1, 1.5, 2.2, 2.6. x̄ = 12.5, ȳ = 1.85.', 'S<sub>xx</sub> = 56.25 + 6.25 + 6.25 + 56.25 = 125; S<sub>xy</sub> = (−7.5)(−0.75) + (−2.5)(−0.35) + (2.5)(0.35) + (7.5)(0.75) = 13.', 'k₁ = 13/125 = <b>0.104</b>; k₀ = 1.85 − 0.104·12.5 = 0.55.', 'Dự báo: đường y = 9.5 + 2.7x tại x = 10 cho ŷ = <b>36.5</b> (chỉ thay số, không cần tính lại hồi quy).'])
                  + callout('warn', 'Bẫy', '<p>Đừng hoán đổi vai x, y: hồi quy x theo y cho hệ số khác (không phải 0.104).</p>'), 'CÂU 1 · Ý (7), (8)', 'Hồi quy trong trắc nghiệm'), False))
+    # ───── các dạng Câu 1 riêng của đề mẫu V2
+    chi = lambda F: round(float(st.chi2.ppf(F, 14)), 2)
+    assert (chi(.95), chi(.01)) == (23.68, 4.66) and chi(.05) == 6.57
+    S.append((sl(table(['Đối thiết H₁', 'Miền bác bỏ của T = (n−1)S²/σ₀²', 'Ô A10 cần tra (n = 15, cột 14)', 'Ví dụ V2'], [
+        ['σ² &gt; σ₀²', 'T &gt; χ²<sub>α</sub>(n−1)', 'F = 1 − α', f'α = 5%: F = 0.95 ⇒ T &gt; <b>{chi(.95):.2f}</b>'],
+        ['σ² &lt; σ₀²', 'T &lt; χ²<sub>1−α</sub>(n−1)', 'F = α', f'α = 1%: F = 0.01 ⇒ T &lt; <b>{chi(.01):.2f}</b>'],
+        ['σ² ≠ σ₀²', 'T &lt; χ²<sub>1−α/2</sub> hoặc T &gt; χ²<sub>α/2</sub>', 'F = α/2 và 1 − α/2', f'α = 5%: T &lt; {chi(.025):.2f} hoặc T &gt; {chi(.975):.2f}']], 'left')
+        + steps(['Kiểm định <b>phương sai</b> dùng bảng <b>χ² (A10)</b>, không dùng A8 hay A9. Bậc tự do n − 1 = 14.', 'A10 cho F(z) = xác suất bên trái: đuôi phải α thì tra F = 1 − α, đuôi trái α thì tra F = α.', f'Bẫy của đề: chọn {chi(.05):.2f} (F = 0.05) khi H₁: σ² &gt; 10, hoặc đảo dấu &lt; và &gt;.']), 'CÂU 1 · V2 ý (6)', 'Miền bác bỏ phương sai: bảng A10'), False))
+    cdf = lambda x: (6 / 343) * (7 * x * x / 2 - x ** 3 / 3)
+    b63 = math.comb(6, 3) * 0.6 ** 3 * 0.4 ** 3
+    assert abs(cdf(7) - 1) < 1e-12 and abs(b63 - 0.27648) < 1e-9
+    S.append((sl(steps(['Mật độ f(x) = (6/343)·x(7 − x) trên (0; 7). Hỏi E(X).', 'f đối xứng quanh x = 3.5 (vì x(7 − x) đổi x ↔ 7 − x không đổi) ⇒ <b>E(X) = 3.5</b>, không cần tích phân.', 'Kiểm bằng tích phân: E(X) = (6/343)∫₀⁷(7x² − x³)dx = (6/343)(7⁴/3 − 7⁴/4) = 3.5.', f'Bắn 6 viên, p = 0.6, đúng 3 viên trúng: C(6,3)·0.6³·0.4³ = 20·0.216·0.064 = <b>{b63:.4f}</b>.'])
+        + callout('warn', 'Bẫy', '<p>Nhị thức: quên hệ số C(6,3) = 20 thì còn 0.0138; đối xứng chỉ dùng được cho E(X) khi mật độ thật sự đối xứng.</p>'), 'CÂU 1 · V2 ý (1), (2)', 'Hàm mật độ và phân bố nhị thức'), False))
+    e95 = 1.96 * 3 / 10
+    S.append((sl(steps(['σ² = 9 ⇒ <b>σ = 3</b> (phải khai căn), n = 100, x̄ = 5, độ tin cậy 95%.', f'e = 1.960·3/√100 = <b>{e95:.3f}</b> (A8 hàng 97.5).', f'Cận dưới = 5 − {e95:.3f} = <b>{5-e95:.3f}</b>; cận trên = 5 + {e95:.3f} = <b>{5+e95:.3f}</b>.', 'Phương sai mẫu của 2.1, 1.9, 2.3, 2.0, 2.2: x̄ = 2.1, Σ(x − x̄)² = 0.10 ⇒ s² = 0.10/4 = <b>0.025</b>.', 'Kiểm định μ với σ đã biết, H₁: μ ≠ 24, α = 5%: miền bác bỏ |T| &gt; <b>1.960</b>.'])
+        + callout('warn', 'Bẫy', '<p>Dùng σ² = 9 thay cho σ = 3 cho e = 1.764; dùng 1.645 (một phía) thay cho 1.960 cho e = 0.494; chia n = 5 cho s² ra 0.02.</p>'), 'CÂU 1 · V2 ý (3), (4), (5)', 'Cận khoảng tin cậy và phương sai mẫu'), False))
     # ───── Bài 1
     S.append((divider(2, 4, 'Bài 1: khoảng tin cậy từ bảng lớp', ['Chép đề', 'Từ khóa → công thức', 'x̄ và s²', 'Tra t bảng A9', 'Khoảng và kết luận', 'Phiên bản σ đã biết', 'Tập chữa']), True))
     de = 'Khảo sát thời gian đọc sách hằng tuần (giờ) của sinh viên, phân phối chuẩn. Lớp 2–4: 11; 4–6: 22; 6–8: 37; 8–10: 23; 10–12: 8. Hãy ước lượng thời gian đọc sách trung bình hằng tuần với độ tin cậy 95%.'
@@ -72,6 +89,9 @@ def slides():
     assert not tpin['rej'] and abs(tpin['T'] + 3.406) < 1e-3
     S.append((sl(callout('info', 'Hai phía (V2, đề 3): sữa bột 400 g, α = 5%, n = 25', '<p>Lớp 390–395: 4; 395–400: 6; 400–405: 9; 405–410: 6; H₁: μ ≠ 400.</p>')
                  + steps([f'x̄ = {fl(tsua["xb"],3)}, s² = {fl(tsua["s2"],3)}, T = <b>{fl(tsua["T"],3)}</b>.', f'Hai phía: F = 1 − α/2 = 0.975; A9 cột 24: <b>t = {tsua["crit"]}</b>; miền bác bỏ |T| &gt; {tsua["crit"]}.', f'|T| = {fl(abs(tsua["T"]),3)} &lt; {tsua["crit"]} ⇒ <b>chưa đủ cơ sở bác bỏ H₀</b>: chưa đủ căn cứ để nói khối lượng khác 400 g.']), K2, 'Kiểm định hai phía'), False))
+    tg = v1[1]; assert tg['rej'] and tg['side'] == '<' and tg['n'] == 41
+    S.append((sl(callout('info', 'Một phía trái (V2, đề 1): gạo đóng bao 50 kg, α = 5%, n = 41', '<p>Lớp 47–48: 5; 48–49: 9; 49–50: 14; 50–51: 8; 51–52: 5. Nghi ngờ thiếu cân ⇒ H₀: μ = 50, H₁: μ &lt; 50.</p>')
+                 + steps([f'x̄ = {fl(tg["xb"],4)}, s² = {fl(tg["s2"],4)}, s = {fl(math.sqrt(tg["s2"]),4)}.', f'T = ({fl(tg["xb"],4)} − 50)/({fl(math.sqrt(tg["s2"]),4)}/√41) = <b>{fl(tg["T"],3)}</b>.', f'A9 cột 40, hàng 0.95: 1.68 ⇒ miền bác bỏ T &lt; <b>−1.68</b> (nhớ dấu âm).', f'{fl(tg["T"],3)} &lt; −1.68 ⇒ <b>bác bỏ H₀</b>: có đủ căn cứ để kết luận trọng lượng trung bình thực tế nhỏ hơn 50 kg.']), K2, 'Kiểm định một phía trái'), False))
     S.append((sl(mistakes(['Dùng F = 0.95 cho hai phía (phải 0.975, vì α/2).', 'Quên dấu âm của miền bác bỏ khi H₁: μ &lt; μ₀.', 'Viết “chấp nhận H₀” thay vì “chưa đủ cơ sở bác bỏ H₀”.', 'Không kết luận bằng lời, hoặc kết luận ngược chiều với H₁.', 'Dùng σ² = s² làm mẫu số của T thay vì s.']) + selfcheck(['Có ghi H₀, H₁ trước khi tính không?', 'Có so T với tới hạn bằng dấu &gt; hoặc &lt; rõ ràng không?', 'Có nhận ra mẫu nằm ngược chiều H₁ chưa?'])
                  + f'<details><summary><b>Bài tương tự</b> (HK1.2 đề 3)</summary><p>Gói thực phẩm công bố 50 g, nghi ngờ lớn hơn; 45–47: 1; 47–49: 3; 49–51: 10; 51–53: 8; 53–55: 3; α = 5%.</p><p><b>Đáp số:</b> n = 25, x̄ = {fl(t3["xb"],2)}, s² = {fl(t3["s2"],2)}, T = {fl(t3["T"],3)}, t(24) = {t3["crit"]}: bác bỏ H₀.</p></details>', K2, 'Tập chữa và bài tương tự'), False))
     # ───── Bài 3
@@ -99,7 +119,9 @@ def p_(t): return f'<p>{t}</p>'
 
 def build():
     body = ('<div class="crumbs"><a href="../index.html">Trang chủ</a> › <a href="../kho-de/index.html">Kho đề</a> › Walkthrough cuối kỳ</div><h1>Walkthrough đề cuối kỳ: ba bài tự luận khó, từng bước</h1>'
-            '<p class="lead">Deck để chép vào vở, tự làm, đối chiếu từng bước và tập chữa. Bám đúng đề cuối kỳ thật HK1.2 2026–2027 và đề mẫu V2: khoảng tin cậy (Câu 2), kiểm định (Câu 3), tương quan và hồi quy (Câu 4), kèm tám dạng trắc nghiệm Câu 1.</p>'
-            + deck([(autotex(h), d) for h, d in slides()], 'd-baimaucuoiky'))
+            '<p class="lead">Deck để chép vào vở, tự làm, đối chiếu từng bước và tập chữa. Bám đúng đề cuối kỳ thật HK1.2 2026–2027 và đề mẫu V2: khoảng tin cậy (Câu 2), kiểm định (Câu 3), tương quan và hồi quy (Câu 4), kèm các dạng trắc nghiệm Câu 1 của cả hai bộ đề và đáp án đầy đủ 8 mã đề.</p>'
+            + '<p><a href="#dap-an"><b>↓ Đáp án đầy đủ 8 mã đề</b></a> · tải <a href="dap-an-cuoi-ky.pdf">PDF</a> / <a href="dap-an-cuoi-ky.docx">Word</a></p>'
+            + deck([(autotex(h), d) for h, d in slides()], 'd-baimaucuoiky')
+            + '<div id="dap-an">' + DA.fragment() + '</div>')
     write('vi/bai-mau-cuoi-ky/index.html', page('Walkthrough đề cuối kỳ', body, 2, 'Deck walkthrough ba bài tự luận cuối kỳ có lời giải từng bước, bẫy và bài tương tự', scripts=['deck.js']))
     print('bai mau cuoi ky ok', len(slides()), 'slide')

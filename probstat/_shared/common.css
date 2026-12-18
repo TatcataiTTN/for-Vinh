@@ -108,3 +108,6 @@ select{max-width:100%;text-overflow:ellipsis}label:has(select){display:inline-bl
 /* điện thoại: thanh menu không dính (chiếm ~19% màn hình), neo không bị che */
 h2[id],h3[id],[id].anchor{scroll-margin-top:72px}
 @media(max-width:640px){header.top{position:static}h2[id],h3[id]{scroll-margin-top:12px}}
+
+/* bảng trong lời giải đóng mở: cuộn ngang trên điện thoại */
+@media(max-width:640px){details table.t{display:block;overflow-x:auto;max-width:100%}}

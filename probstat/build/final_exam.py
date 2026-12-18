@@ -284,7 +284,7 @@ def build_page():
     P = payload()
     data = json.dumps(P, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     fmts = table(['', 'Đề mẫu cuối kỳ V2 (4 mã đề)', 'Đề cuối kỳ HK1.2 2026–2027 (4 mã đề)'], [
-        ['Số câu', '5 câu (Câu 1 gồm 8 ý a–h)', '4 câu (Câu 1 gồm 8 ý 1–8)'], ['Câu 1', 'Trắc nghiệm 4đ, mỗi ý 0,5đ', 'Trắc nghiệm 4đ, mỗi ý 0,5đ'],
+        ['Số câu', '4 câu (đầu đề ghi 5 câu nhưng chỉ có Câu 1–4; Câu 1 gồm 8 ý a–h)', '4 câu (Câu 1 gồm 8 ý 1–8)'], ['Câu 1', 'Trắc nghiệm 4đ, mỗi ý 0,5đ', 'Trắc nghiệm 4đ, mỗi ý 0,5đ'],
         ['Câu 2', 'Khoảng tin cậy cho trung bình (σ biết hoặc chưa biết), 2đ', 'Khoảng tin cậy 95% (σ chưa biết), 2đ'], ['Câu 3', 'Kiểm định trung bình (một hoặc hai phía), 2đ', 'Kiểm định trung bình một phía “lớn hơn”, 2đ'],
         ['Câu 4', 'Hồi quy hoặc hệ số tương quan, 2đ', 'Hệ số tương quan mẫu, 2đ'], ['Bảng kèm theo', 'A7, A8, A9, A10', '<b>Chỉ A8, A9</b>'], ['Thời gian', '90 phút, không dùng tài liệu', '90 phút, không dùng tài liệu']], 'left')
     types = table(['Ý', 'Dạng', 'Module', 'Công thức / cách làm', 'Bẫy hay gặp'], [
