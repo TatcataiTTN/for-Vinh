@@ -118,8 +118,11 @@ def payload():
     out = []
     for v in variants():
         r = solve(v); S, E, P = stems(v); ex = explains(v, r)
+        from dapan_gk import t_hand
+        th = t_hand(1 - v['a'] / 100, v['df'])          # đáp số khi nội suy bảng A9 bằng tay, cũng được chấm đúng
+        ex[7] += f' Nội suy từ bảng A9 bằng tay được {th:.3f}; đáp số này cũng được chấm đúng.'
         tol = [0.01, 0, 0.0005, 0.0005, 0.0005, 0.0005, 0.005, 0.01]
-        out.append(dict(code=v['code'], real=v['real'], stems=S, ans=[round(x, 6) for x in r['q']], tol=tol, expl=ex, essay=E, parts=P,
+        out.append(dict(code=v['code'], real=v['real'], stems=S, ans=[round(x, 6) for x in r['q']], tol=tol, alt={'7': th}, expl=ex, essay=E, parts=P,
                         eans=dict(xb=round(r['xb'], 6), s2=round(r['s2'], 6), b=[round(x, 6) for x in r['b']], c=[round(x, 6) for x in r['c']]),
                         etol=dict(xb=0.005, s2=0.01, b=0.01, c=0.02), esol=essay_html(v, r), n=r['n'], conf=int(round(v['conf'] * 100))))
     return out

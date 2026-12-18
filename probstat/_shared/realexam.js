@@ -47,7 +47,7 @@ function render(){
 }
 function grade(){
   if(graded)return;graded=true;clearInterval(timer);timer=null;var d=D[cur],sc=0;
-  d.ans.forEach(function(a,i){var inp=document.getElementById('rx'+i),fb=document.getElementById('rf'+i),v=num(inp.value,Number.isInteger(a)),right=ok(v,a,d.tol[i]);
+  d.ans.forEach(function(a,i){var inp=document.getElementById('rx'+i),fb=document.getElementById('rf'+i),v=num(inp.value,Number.isInteger(a)),alt=d.alt&&d.alt[i],right=ok(v,a,d.tol[i])||(alt!=null&&ok(v,alt,0.005));
     if(right)sc+=0.5;inp.disabled=true;fb.className='explain show';fb.innerHTML='';
     var h=el('div',null,right?'✅ Đúng — đáp số '+show(a):(isNaN(v)?'⚪ Chưa trả lời — đáp số: ':'❌ Sai — đáp số đúng: ')+(right?'':show(a)));h.style.fontWeight='600';fb.appendChild(h);var xe=el('div');xe.innerHTML=subs(d.expl[i]);fb.appendChild(xe)});
   var e=d.eans,t=d.etol,pts=0,out=[];

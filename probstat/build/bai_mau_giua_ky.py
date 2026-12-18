@@ -7,21 +7,13 @@ from hx import *
 from sitelib import page, write
 import real_exam as R
 import final_exam as FE
+import dapan_gk as DA
+from dapan_gk import interp_t
 
 def fl(x, d=3): return f'{x:.{d}f}'.replace('-', '−')
 K0 = 'GIỮA KỲ · Chiến lược'; K1 = 'GIỮA KỲ · Câu 1–8'; K2 = 'GIỮA KỲ · Câu 9'
 def mistakes(items): return callout('warn', 'Lỗi hay gặp', ul(items))
 def selfcheck(items): return callout('good', 'Tập chữa: tự chấm bằng bút khác màu', ul(items))
-
-def interp_t(F, df):
-    """Nội suy tuyến tính hai chiều trên các ô A9 (giá trị in), giống cách làm tay."""
-    Fs = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.975, 0.99, 0.995, 0.999]; dfs = FE.A9_DF
-    def br(lst, x):
-        lo = max(v for v in lst if v <= x); hi = min(v for v in lst if v >= x); return lo, hi
-    f0, f1 = br(Fs, F); d0, d1 = br(dfs, df)
-    def col(f):
-        a, b = FE.t_tab(f, d0), FE.t_tab(f, d1); return a if d0 == d1 else a + (df - d0) / (d1 - d0) * (b - a)
-    v0, v1 = col(f0), col(f1); return v0 if f0 == f1 else v0 + (F - f0) / (f1 - f0) * (v1 - v0)
 
 def slides():
     S = []
@@ -52,10 +44,13 @@ def slides():
                  + callout('info', 'Vì sao chênh 0.0001', '<p>z₁ = 1.2308 làm tròn xuống 1.23 để tra A7; máy tính dùng z không làm tròn.</p>'), K1, 'Câu 7 · xác suất chuẩn bằng A7'), False))
     t18 = interp_t(0.93, 18); assert abs(t18 - 1.57) < 0.005 and abs(q[7] - 1.5439) < 1e-3
     S.append((sl(steps([f'Câu 8: t<sub>α</sub> với α = 7%, 18 bậc tự do ⇒ F = 1 − α = <b>0.93</b>.', f'Bảng A9 cột 18 không có hàng 0.93; hai hàng kề: 0.90 (t = {FE.t_tab(0.9,18):.2f}) và 0.95 (t = {FE.t_tab(0.95,18):.2f}).', f'Nội suy: {FE.t_tab(0.9,18):.2f} + (0.93 − 0.90)/(0.95 − 0.90)·({FE.t_tab(0.95,18):.2f} − {FE.t_tab(0.9,18):.2f}) = <b>{t18:.3f}</b>.', f'Giá trị chính xác {q[7]:.3f}; lệch {abs(t18-q[7]):.3f} vì t tăng nhanh ở vùng đuôi.'])
-                 + callout('warn', 'Điểm khác với cuối kỳ', '<p>Đề giữa kỳ luôn có F = 1 − α không nằm trong hàng của A9 (trừ Ak4 với F = 0.9) nên <b>phải nội suy</b>; df 21, 43–47 còn thiếu cả cột. Nếu đề cho dùng máy tính thì lấy giá trị chính xác.</p>'), K1, 'Câu 8 · t<sub>α</sub> từ A9, nội suy'), False))
+                 + callout('warn', 'Điểm khác với cuối kỳ', '<p>Đề giữa kỳ luôn có F = 1 − α không nằm trong hàng của A9 (trừ Ak4 với F = 0.9) nên <b>phải nội suy</b>; df 21 và 43–47 còn không có cột trong bảng. Nếu đề cho dùng máy tính thì lấy giá trị chính xác.</p>'), K1, 'Câu 8 · t<sub>α</sub> từ A9, nội suy'), False))
     # ───── Câu 9
     S.append((divider(2, 2, 'Câu 9: khoảng tin cậy từ bảng lớp', ['Chép đề', 'x̄ và s²', 'σ đã biết: U', 'σ chưa biết: t', 'Tập chữa']), True))
     fr = v['fr']; n = r['n']
+    d1 = DA.compute()[0]
+    S.append((sl(table(['', '(b) đề CHO σ', '(c) đề KHÔNG cho σ'], [['Độ lệch chuẩn', 'σ = 0.5 (của đề)', f's = {d1["s"]:.4f} (từ ý a)'], ['Bảng', 'A8 (chuẩn)', 'A9 (Student)'], ['Tới hạn', 'U = 1.645', f't({n-1}) = {d1["t9"]:.3f}'], ['Sai số e', f'1.645·0.5/√{n} = {d1["eb"]:.4f}', f'{d1["t9"]:.3f}·{d1["s"]:.4f}/√{n} = {d1["ec"]:.4f}']], 'left')
+                 + steps([f'Cả hai ý tìm khoảng chứa trung bình thật μ: <b>x̄ − e đến x̄ + e</b>, x̄ = {d1["xb"]:.4f}. Chỉ e khác nhau.', 'Độ tin cậy 90% để 10% ngoài khoảng, mỗi đầu 5% ⇒ tra mức <b>95%</b> (không phải 90%).', 'Câu 1 và 8 hỏi một phía nên không chia đôi α; câu 9 hỏi khoảng hai phía nên chia đôi.']), K2, 'Hiểu ý (b) và (c) trước khi tính'), False))
     S.append((sl('<pre>Thời gian điều trị X (ngày): 6–8: ' + str(fr[0]) + '; 8–10: ' + str(fr[1]) + '; 10–12: ' + str(fr[2]) + '; 12–14: ' + str(fr[3]) + ' bệnh nhân. Phân phối chuẩn.\n(a) Tính x̄ và s².\n(b) Độ tin cậy 90%, tìm khoảng ước lượng cho thời gian điều trị trung bình, biết σ = 0.5.\n(c) Độ tin cậy 90%, tìm khoảng ước lượng (σ chưa biết).</pre><p class="lead">✍️ Chép đề vào vở, tự làm, che lời giải rồi mới lật sang.</p>', K2, 'Chép đề (mã Ak1)'), False))
     rows = [[l, str(k), str(mm), str(k * mm), str(k * mm * mm)] for l, k, mm in zip(['6–8', '8–10', '10–12', '12–14'], fr, R.MIDS)]; rows.append(['Tổng', str(n), '', str(r['sxm']), str(r['sxm2'])])
     assert n == 32 and abs(r['xb'] - 10.375) < 1e-12
@@ -65,9 +60,10 @@ def slides():
     tt = interp_t(0.95, n - 1); e_c = tt * math.sqrt(r['s2'] / n); assert abs(tt - 1.698) < 5e-4 and abs(r['t'] - 1.6955) < 5e-4
     S.append((sl(steps([f'σ chưa biết ⇒ dùng <b>t</b> với n − 1 = {n-1} bậc tự do; F = 1 − α/2 = 0.95.', f'A9 hàng 0.95: cột 30 có {FE.t_tab(0.95,30):.2f}, cột 40 có {FE.t_tab(0.95,40):.2f}; cột 31 không có ⇒ nội suy: <b>{tt:.3f}</b> (chính xác {r["t"]:.3f}).', f'e = t·s/√n = {tt:.3f}·{fl(math.sqrt(r["s2"]),4)}/√{n} = {fl(e_c,4)}.', f'Khoảng: <b>({fl(r["xb"]-e_c,3)}; {fl(r["xb"]+e_c,3)})</b>.'])
                  + callout('warn', 'Bẫy', '<p>Không dùng σ = 0.5 của ý (b); không dùng U cho ý (c). Khoảng (c) rộng hơn (b) vì s = ' + fl(math.sqrt(r['s2']), 3) + ' lớn hơn 0.5.</p>'), K2, '(c) σ chưa biết ⇒ t'), False))
+    d6 = DA.compute()[5]
     assert abs(r6['xb'] - sum(k * m_ for k, m_ in zip(v6['fr'], R.MIDS)) / r6['n']) < 1e-12
     S.append((sl(mistakes(['Chia s² cho n thay vì n − 1.', 'Dùng F = 0.9 thay vì 0.95 cho độ tin cậy 90%.', 'Dùng bậc tự do n thay vì n − 1.', 'Tra A8 hàng 5% (được −1.645) thay vì hàng 95%.']) + selfcheck(['Có bảng f, m, f·m, f·m² không?', 'Có ghi hàng và cột đã tra không?'])
-                 + f'<details><summary><b>Bài tương tự</b> (mã Ak6, bảng 4–22–36–5)</summary><p>n = {r6["n"]}, x̄ = {fl(r6["xb"],4)}, s² = {fl(r6["s2"],4)}; (b) U = 1.645: ({fl(r6["b"][0],3)}; {fl(r6["b"][1],3)}); (c) t(66) ≈ {fl(r6["t"],3)}: ({fl(r6["c"][0],3)}; {fl(r6["c"][1],3)}).</p></details>', K2, 'Tập chữa và bài tương tự'), False))
+                 + f'<details><summary><b>Bài tương tự</b> (mã Ak6, bảng 4–22–36–5)</summary><p>n = {r6["n"]}, x̄ = {fl(r6["xb"],4)}, s² = {fl(r6["s2"],4)}; (b) U = 1.645: ({fl(r6["b"][0],3)}; {fl(r6["b"][1],3)}); (c) t(66) ≈ {fl(d6["t9"],3)} (nội suy A9): ({fl(d6["c"][0],3)}; {fl(d6["c"][1],3)}).</p></details>', K2, 'Tập chữa và bài tương tự'), False))
     S.append((sl(callout('good', 'Việc tiếp theo', ul(['Làm 10 mã đề: <a href="../de-thi-that-hk22/index.html">Đề giữa kỳ thật HK2.2</a> (bấm giờ 60 phút).', 'Trước kỳ cuối kỳ: <a href="../de-cuoi-ky-that/index.html">Đề cuối kỳ thật</a> và <a href="../bai-mau-cuoi-ky/index.html">walkthrough cuối kỳ</a>.', 'Tra bảng: <a href="../../../bang-tra-xstk/de-that/index.html">Học tra bảng, đề giữa kỳ</a>.'])), 'KẾT THÚC', 'Việc tiếp theo'), False))
     return S
 
@@ -76,6 +72,8 @@ def bell_note(): return callout('warn', 'Bẫy', '<p>Tra hàng 7% sẽ ra −1.4
 def build():
     body = ('<div class="crumbs"><a href="../index.html">Trang chủ</a> › <a href="../kho-de/index.html">Kho đề</a> › Walkthrough giữa kỳ</div><h1>Walkthrough đề giữa kỳ thật HK2.2: chín dạng, từng bước</h1>'
             '<p class="lead">Mỗi dạng câu một slide có số tính được, bảng cần tra và bẫy; câu 9 từng ý. Số trong slide lấy từ cùng chương trình tính của trang Đề giữa kỳ thật.</p>'
-            + deck([(autotex(h), d) for h, d in slides()], 'd-baimaugiuaky'))
+            + '<p><a href="#dap-an"><b>↓ Đáp án đầy đủ 10 mã đề</b></a> · tải <a href="dap-an-giua-ky-hk22.pdf">PDF</a> / <a href="dap-an-giua-ky-hk22.docx">Word</a></p>'
+            + deck([(autotex(h), d) for h, d in slides()], 'd-baimaugiuaky')
+            + '<div id="dap-an">' + DA.to_html(DA.blocks(DA.compute())) + '</div>')
     write('vi/bai-mau-giua-ky/index.html', page('Walkthrough đề giữa kỳ', body, 2, 'Deck walkthrough chín dạng câu của đề giữa kỳ thật HK2.2', scripts=['deck.js']))
     print('bai mau giua ky ok', len(slides()), 'slide')
